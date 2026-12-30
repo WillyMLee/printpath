@@ -42,9 +42,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 }, reducedMotion: 'reduce' });
   page.on('pageerror', (error) => failures.push(error.message));
   await go(page, '#home', 'Pick something. Print it.');
-  await page.locator('.pp-hero-art canvas[data-ready]').waitFor();
+  await page.locator('.pp-hero canvas[data-ready]').waitFor();
   await page.getByRole('button', { name: 'Planter', exact: true }).click();
-  await page.locator('.pp-hero-art canvas[data-ready][aria-label*="planter"]').waitFor();
+  await page.locator('.pp-hero canvas[data-ready][aria-label*="planter"]').waitFor();
   await page.reload();
   await page.getByRole('heading', { level: 1 }).waitFor();
   await page.keyboard.press('Tab');
@@ -67,8 +67,8 @@ try {
   const ink = () => page.locator('.pp-print-art canvas').evaluate((node) => node.getContext('2d').getImageData(0, 0, node.width, node.height).data.reduce((sum, value, at) => sum + (at % 4 === 3 && value ? 1 : 0), 0));
   const whole = await ink();
   await page.getByLabel('Watch it build').fill('30');
-  await page.waitForFunction(() => document.querySelector('.pp-viewer-tools output')?.textContent === '25 mm');
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => document.querySelector('#pp-built')?.getAttribute('aria-valuetext')?.startsWith('25 of'));
+  await page.waitForTimeout(250);
   assert(await ink() < whole * 0.8, 'The slider should take layers off');
   await page.getByLabel('Watch it build').fill('100');
   await capture(page, 'scooter-desktop');

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Check, Download } from "lucide-react";
 import { fits, ideas, oldPrintIds, printers, prints, type Idea, type Print, type PrinterId } from "./catalog";
-import { Contour, Terrain } from "./Contour";
+import { PixelIcon, PixelSketch, Sprite } from "./PixelSketch";
 import { ideaNotes, phoneOceanVersions } from "./ideaNotes";
 
 const PRINTER_KEY = "printpath-my-printer";
@@ -43,11 +43,16 @@ function FitNote({ print, printer }: { print: Print; printer: PrinterId }) {
 
 const heroPrints = [["pocket-scooter", "Scooter"], ["geometric-planter", "Planter"], ["petal-twist-vase", "Vase"]] as const;
 
+/* The drawing shares one sheet with the words: right of them on a wide screen, below on a phone. */
+const heroPlace = (w: number, h: number) => w > 820
+  ? { x: w * 0.47, y: h * 0.03, w: Math.min(w * 0.45, 760), h: h * 0.9 }
+  : { x: 0, y: h - Math.min(w * 0.92, 440) - 52, w: w * 0.86, h: Math.min(w * 0.92, 440) };
+
 function PrintCard({ print, printer }: { print: Print; printer: PrinterId }) {
-  const [map, setMap] = useState(false);
+  const [pixels, setPixels] = useState(false);
   return (
-    <a className="pp-card" href={link(print.id)} onPointerEnter={(event) => event.pointerType === "mouse" && setMap(true)} onPointerLeave={() => setMap(false)}>
-      <span className="pp-card-art"><Contour id={print.id} picture={print.picture} map={map} /></span>
+    <a className="pp-card" href={link(print.id)} onPointerEnter={(event) => event.pointerType === "mouse" && setPixels(true)} onPointerLeave={() => setPixels(false)} onFocus={() => setPixels(true)} onBlur={() => setPixels(false)}>
+      <span className="pp-card-art"><PixelSketch id={print.id} picture={print.picture} pixels={pixels} /></span>
       <span className="pp-card-copy">
         <h3>{print.name}</h3>
         <p>{print.line}</p>
@@ -65,15 +70,12 @@ function Home() {
   return (
     <>
       <section className="pp-hero" aria-labelledby="pp-title">
-        <Terrain quiet="hero" />
+        <PixelSketch id={heroPrint.id} picture={heroPrint.picture} alt={heroPrint.alt} place={heroPlace} turn doodle measure key={heroPrint.id} />
         <div className="pp-wrap pp-hero-inner">
           <div className="pp-hero-copy pp-rise">
             <h1 id="pp-title">Pick something. Print it.</h1>
             <p>Free 3D prints with plain instructions. You don't need to design anything.</p>
             <a className="pp-button" href="#prints" onClick={(event) => { event.preventDefault(); document.getElementById("prints")?.scrollIntoView(); }}>See the prints</a>
-          </div>
-          <div className="pp-hero-art">
-            <Contour id={heroPrint.id} picture={heroPrint.picture} alt={heroPrint.alt} block={2} turn key={heroPrint.id} />
           </div>
           <div className="pp-switch" role="group" aria-label="Show a print" style={{ "--at": hero } as CSSProperties}>
             {heroPrints.map(([id, label], index) => <button key={id} aria-pressed={index === hero} onClick={() => setHero(index)}>{label}</button>)}
@@ -89,11 +91,13 @@ function Home() {
         <p className="pp-honest">These designs are new. Nobody has confirmed a finished print of them yet, so treat your first one as a test.</p>
       </section>
       <section className="pp-band">
-        <Terrain night quiet="band" />
         <div className="pp-wrap pp-band-inner">
-          <h2>First time printing?</h2>
-          <p>Go from a downloaded file to a finished print in five steps.</p>
-          <a className="pp-button light" href="#help">Show me how</a>
+          <div className="pp-shelf">{prints.map((print) => <a href={link(print.id)} key={print.id} aria-label={print.name}><Sprite id={print.id} width={38} height={44} /></a>)}</div>
+          <div className="pp-band-copy">
+            <h2>First time printing?</h2>
+            <p>Go from a downloaded file to a finished print in five steps.</p>
+            <a className="pp-button" href="#help">Show me how</a>
+          </div>
         </div>
       </section>
     </>
@@ -102,17 +106,16 @@ function Home() {
 
 function LayerViewer({ print }: { print: Print }) {
   const [built, setBuilt] = useState(100);
-  const [map, setMap] = useState(false);
+  const [pixels, setPixels] = useState(false);
   const total = print.tall;
   return (
     <div className="pp-viewer">
-      <div className="pp-print-art"><Contour id={print.id} picture={print.picture} alt={print.alt} block={2} grow={built / 100} map={map} turn /></div>
+      <div className="pp-print-art"><PixelSketch id={print.id} picture={print.picture} alt={print.alt} grow={built / 100} pixels={pixels} turn measure /></div>
       <div className="pp-viewer-tools">
         <label htmlFor="pp-built">Watch it build</label>
         <input id="pp-built" type="range" min={4} max={100} value={built} onChange={(event) => setBuilt(Number(event.target.value))} aria-valuetext={`${Math.round((built / 100) * total)} of ${total} millimeters tall`} style={{ "--fill": `${((built - 4) / 96) * 100}%` } as CSSProperties} />
-        <output htmlFor="pp-built">{Math.round((built / 100) * total)} mm</output>
-        <div className="pp-switch two" role="group" aria-label="View" style={{ "--at": map ? 1 : 0 } as CSSProperties}>
-          <button aria-pressed={!map} onClick={() => setMap(false)}>Side</button><button aria-pressed={map} onClick={() => setMap(true)}>Top</button>
+        <div className="pp-switch two" role="group" aria-label="Drawing style" style={{ "--at": pixels ? 1 : 0 } as CSSProperties}>
+          <button aria-pressed={!pixels} onClick={() => setPixels(false)}>Sketch</button><button aria-pressed={pixels} onClick={() => setPixels(true)}>Pixels</button>
         </div>
       </div>
     </div>
@@ -201,7 +204,7 @@ function Help() {
   return (
     <div className="pp-wrap pp-help">
       <header className="pp-page-top"><h1>How to print</h1><p className="pp-lead">Five steps, whatever printer you have.</p></header>
-      <ol className="pp-steps big">{helpSteps.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}</ol>
+      <ol className="pp-steps big">{helpSteps.map(([title, text], index) => <li key={title}><PixelIcon name={["app", "file", "slice", "plate", "print"][index]} /><h2>{title}</h2><p>{text}</p></li>)}</ol>
       <div className="pp-columns even">
         <section aria-labelledby="pp-problems"><h2 id="pp-problems">If something goes wrong</h2>{problems.map(([title, text]) => <details className="pp-more" key={title}><summary>{title}</summary><p>{text}</p></details>)}</section>
         <section aria-labelledby="pp-words"><h2 id="pp-words">Words you'll see</h2><dl className="pp-words">{words.map(([word, text]) => <div key={word}><dt>{word}</dt><dd>{text}</dd></div>)}</dl></section>

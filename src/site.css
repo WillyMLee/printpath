@@ -1,9 +1,9 @@
-/* PrintPath: contour maps on graph paper. Shared header, footer and colors first. */
+/* PrintPath: a sketchbook that turns into pixels. Shared header, footer and colors first. */
 @font-face { font-family:"Geist Pixel"; src:url("./fonts/GeistPixel-Square.woff2") format("woff2"); font-display:swap; }
-.portfolio-app { --paper-1:#fbfcfa; --ink-1:#18201d; --soft-1:#56605b; --rule-1:#b4bbb5; --blue:#b93a08; --node:#18201d; --graph:rgb(40 90 80 / .085);
+.portfolio-app { --paper-1:#fbfcfa; --ink-1:#18201d; --soft-1:#56605b; --rule-1:#b4bbb5; --blue:#b93a08; --node:#18201d; --graph:rgb(30 80 90 / .1);
   --out:cubic-bezier(.16,1,.3,1); --std:cubic-bezier(.4,0,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
   --folio-paper:#fbfcfa; --folio-ink:var(--ink-1); --folio-muted:var(--soft-1); --folio-line:var(--rule-1); --folio-accent:var(--blue); --green:var(--blue); --green-dark:#8f2b04; --mint:#f8e9df;
-  --sheet:linear-gradient(var(--graph) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--graph) 1px,transparent 1px) 0 0/24px 24px;
+  --sheet:linear-gradient(var(--graph) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--graph) 1px,transparent 1px) 0 0/24px 24px,#edf1ef;
   --edge:max(5vw,18px);
   font-family:"Instrument Sans Variable",ui-sans-serif,system-ui,sans-serif; background:var(--paper-1); color:var(--ink-1); font-size:17px; line-height:1.55; min-height:100vh; display:flex; flex-direction:column; overflow-x:clip; }
 html { scroll-padding-top:20px; }
@@ -50,17 +50,17 @@ html { scroll-padding-top:20px; }
 .pp-switch button { position:relative; min-height:44px; padding:0 18px; border:0; background:none; color:var(--ink-1); font:inherit; font-size:16px; font-weight:550; cursor:pointer; transition:color .2s var(--std); }
 .pp-switch button[aria-pressed="true"] { color:#fff; }
 
-.pp-contour, .pp-terrain { position:absolute; left:0; top:0; display:block; image-rendering:pixelated; }
-.pp-contour.turns { cursor:grab; touch-action:pan-y; }
-.pp-contour.turns:active { cursor:grabbing; }
-.pp-contour-fallback { position:absolute; inset:8%; width:84%; height:84%; object-fit:contain; }
+.pp-sketch { position:absolute; left:0; top:0; display:block; }
+.pp-sketch.turns { cursor:grab; touch-action:pan-y; }
+.pp-sketch.turns:active { cursor:grabbing; }
+.pp-sketch-fallback { position:absolute; inset:8%; width:84%; height:84%; object-fit:contain; }
+.pp-hero > .pp-sketch-fallback { inset:10% 6% auto auto; width:44%; }
 
 .pp-hero { position:relative; isolation:isolate; overflow:hidden; background:var(--sheet); border-bottom:1px solid var(--rule-1); }
-.pp-hero .pp-terrain { z-index:-1; }
-.pp-hero-inner { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); min-height:clamp(480px,74vh,700px); }
+.pp-hero-inner { position:relative; pointer-events:none; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); min-height:clamp(480px,74vh,700px); }
 .pp-hero-copy { align-self:center; padding-block:48px; display:grid; gap:22px; justify-items:start; }
 .pp-hero-copy p { font-size:20px; max-width:29ch; line-height:1.4; }
-.pp-hero-art { position:relative; min-height:300px; }
+.pp-hero-inner :is(a,button) { pointer-events:auto; }
 .pp-hero .pp-switch { position:absolute; right:var(--edge); bottom:0; border-bottom:0; }
 
 /* Section rules run past the column, with a pixel where they cross. */
@@ -92,11 +92,17 @@ html { scroll-padding-top:20px; }
 .pp-fit { display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:16px; font-weight:600; }
 .pp-fit.yes { color:#0f6b3c; } .pp-fit.no { color:#a83212; }
 .pp-honest { margin:28px 0 clamp(44px,6vw,80px) !important; max-width:62ch; color:var(--soft-1); }
-.pp-band { position:relative; isolation:isolate; overflow:hidden; background:#18201d; color:#fff; margin-bottom:-1px; }
-.pp-band .pp-terrain { z-index:-1; }
-.pp-band-inner { display:grid; justify-items:start; gap:12px; padding-block:clamp(56px,8vw,112px); }
+.pp-band { position:relative; border-top:1px solid var(--ink-1); background:linear-gradient(rgb(24 32 29 / .09) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgb(24 32 29 / .09) 1px,transparent 1px) 0 0/24px 24px,#ffd84d; margin-bottom:-1px; }
+.pp-band-inner { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px 48px; padding-block:clamp(48px,6vw,84px); }
+.pp-band-copy { grid-column:1; grid-row:1; display:grid; justify-items:start; gap:14px; }
 .pp-band h2 { font-family:"Geist Pixel",sans-serif; font-weight:400; font-size:clamp(34px,4.4vw,58px); letter-spacing:-.03em; word-spacing:-.09em; }
 .pp-band p { font-size:20px; max-width:34ch; line-height:1.4; margin-bottom:14px; }
+.pp-shelf { grid-column:2; grid-row:1; display:grid; grid-template-columns:repeat(3,auto); gap:18px 26px; }
+.pp-shelf a { display:block; border-bottom:4px solid var(--ink-1); }
+.pp-shelf canvas { display:block; width:114px; height:132px; image-rendering:pixelated; }
+@keyframes pp-hop { 25% { transform:translateY(-12px); } 50% { transform:translateY(-18px); } 75% { transform:translateY(-9px); } }
+@media (prefers-reduced-motion:no-preference) { .pp-shelf a:is(:hover,:focus-visible) canvas { animation:pp-hop .5s steps(1) 2; } .pp-steps.big li:hover .pp-icon { animation:pp-hop .5s steps(1); } }
+.pp-icon { position:absolute; right:22px; top:20px; width:60px; height:60px; }
 
 .pp-back { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin:14px 0; color:var(--ink-1); font-weight:550; text-decoration:none; }
 .pp-back svg { transition:transform .3s var(--out); } .pp-back:hover svg { transform:translateX(-4px); }
@@ -109,7 +115,6 @@ html { scroll-padding-top:20px; }
 .pp-print-art.plain { aspect-ratio:auto; border:1px solid var(--rule-1); } .pp-print-art.plain > img { height:auto; }
 .pp-viewer-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:14px 18px; border-top:1px solid var(--rule-1); }
 .pp-viewer-tools label { font-weight:600; }
-.pp-viewer-tools output { min-width:4.2em; font-family:"Geist Pixel",sans-serif; font-size:19px; }
 .pp-viewer-tools input { flex:1 1 120px; min-width:0; height:44px; margin:0; appearance:none; background:linear-gradient(var(--blue),var(--blue)) 0 50%/var(--fill) 4px no-repeat,linear-gradient(var(--rule-1),var(--rule-1)) 0 50%/100% 1px no-repeat; cursor:pointer; }
 .pp-viewer-tools input::-webkit-slider-thumb { appearance:none; width:16px; height:28px; background:var(--ink-1); border:0; border-radius:0; transition:background .2s var(--std); }
 .pp-viewer-tools input::-moz-range-thumb { width:16px; height:28px; background:var(--ink-1); border:0; border-radius:0; }
@@ -213,8 +218,8 @@ html { scroll-padding-top:20px; }
   .pp-grid, .pp-grid.small { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .pp-print-top, .pp-columns, .pp-columns.even { grid-template-columns:minmax(0,1fr); }
   .pp-hero-inner { grid-template-columns:minmax(0,1fr); min-height:0; }
-  .pp-hero-copy { padding-block:36px 0; gap:18px; }
-  .pp-hero-art { min-height:0; height:min(92vw,440px); margin-bottom:52px; }
+  .pp-band-inner { grid-template-columns:minmax(0,1fr); } .pp-band-copy { grid-row:auto; } .pp-shelf { grid-column:1; grid-row:auto; justify-self:start; margin-bottom:16px; } .pp-shelf canvas { width:76px; height:88px; }
+  .pp-hero-copy { padding-block:36px calc(min(92vw,440px) + 60px); gap:18px; }
   .pp-hero .pp-switch { left:var(--edge); right:var(--edge); display:grid; }
   .pp-extra + .pp-extra { border-left:0; border-top:1px solid var(--rule-1); }
 }
