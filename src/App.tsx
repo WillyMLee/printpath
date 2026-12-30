@@ -10,14 +10,12 @@ import {
   FileJson,
   Gauge,
   Grid3X3,
-  Home,
   Layers3,
   Lightbulb,
   Link2,
   LockKeyhole,
   LogIn,
   LogOut,
-  Menu,
   PackageCheck,
   PencilRuler,
   Plus,
@@ -31,9 +29,21 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import Dashboard, { type AppPage, type StarterTemplate } from "./Dashboard";
+import Dashboard, { SHOWCASED_PROJECT_COUNT, type AppPage, type StarterTemplate } from "./Dashboard";
 import { createProjectStore, type ProjectStoreSummary } from "./projectStore";
 import roadmapUrl from "../IMPLEMENTATION_ROADMAP.md?url";
+
+const portfolioNav = [
+  ["overview", "Home"], ["projects", "Projects"], ["library", "Templates"], ["process", "Process"],
+] as const;
+
+function readPortfolioRoute(): { page: AppPage; project?: string } {
+  const [page, project] = window.location.hash.slice(1).split("/");
+  if (page === "projects") return { page, project };
+  if (page === "library" || page === "process" || page === "settings" || page === "make") return { page };
+  // The protected workbench is entered through Maker Mode, not a public hash.
+  return { page: "overview" };
+}
 
 type ProjectSpec = {
   name: string;
@@ -88,7 +98,6 @@ const STORAGE_KEY = "printpath-project-v1";
 const BRIDGE_PAIRING_KEY = "printpath-bridge-pairing-v1";
 const ACTIVE_PROJECT_KEY = "printpath-active-project-v1";
 const BRIDGE_URL = "http://127.0.0.1:32145";
-const SHOWCASED_PROJECT_COUNT = 18;
 const projectStore = createProjectStore<ProjectSpec>();
 
 const starterSpec: ProjectSpec = {
@@ -453,15 +462,25 @@ export default function App() {
   const [projectId, setProjectId] = useState(() => localStorage.getItem(ACTIVE_PROJECT_KEY) || crypto.randomUUID());
   const [storeReady, setStoreReady] = useState(false);
   const [storeSummary, setStoreSummary] = useState<ProjectStoreSummary>({ projectCount: 0, versionCount: 0, provider: "Local control tower", syncTarget: "Convex-ready" });
-  const [currentPage, setCurrentPage] = useState<AppPage>("overview");
+  const [currentPage, setCurrentPage] = useState<AppPage>(() => readPortfolioRoute().page);
+  const [routeProject, setRouteProject] = useState(() => readPortfolioRoute().project);
+  useEffect(() => {
+    const sync = () => {
+      const route = readPortfolioRoute();
+      setCurrentPage(route.page);
+      setRouteProject(route.project);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
+    };
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   const [activeStep, setActiveStep] = useState(1);
-  const [mobileNav, setMobileNav] = useState(false);
   const [saveState, setSaveState] = useState<"saved" | "saving">("saved");
   const [pairingCode, setPairingCode] = useState(() => sessionStorage.getItem(BRIDGE_PAIRING_KEY) || localStorage.getItem(BRIDGE_PAIRING_KEY) || "");
   const [bridgeState, setBridgeState] = useState<{ status: "checking" | "online" | "offline"; paired: boolean; version?: string; bambuStudioDetected?: boolean }>({ status: "checking", paired: false });
   const [handoffState, setHandoffState] = useState<{ status: "idle" | "sending" | "success" | "error"; message?: string }>({ status: "idle" });
   const [accessMode, setAccessMode] = useState<AccessMode>("checking");
-  const [makerName, setMakerName] = useState("");
   const [aiConfigured, setAiConfigured] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginUsername, setLoginUsername] = useState("");
@@ -477,7 +496,6 @@ export default function App() {
       .then((session) => {
         if (cancelled) return;
         setAccessMode(session?.authenticated ? "maker" : "public");
-        setMakerName(session?.displayName || "");
         setAiConfigured(Boolean(session?.aiConfigured));
       })
       .catch(() => {
@@ -679,7 +697,6 @@ export default function App() {
       const result = await response.json() as SessionResponse;
       if (!response.ok || !result.authenticated) throw new Error(result.error || "Sign-in failed.");
       setAccessMode("maker");
-      setMakerName(result.displayName || loginUsername);
       setAiConfigured(Boolean(result.aiConfigured));
       setLoginPassword("");
       setLoginOpen(false);
@@ -698,7 +715,6 @@ export default function App() {
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
     } finally {
       setAccessMode("public");
-      setMakerName("");
       setLoginPassword("");
       pendingMakerAction.current = null;
       navigate("overview");
@@ -726,8 +742,7 @@ export default function App() {
     setProjectId(crypto.randomUUID());
     setSpec({ ...freshSpec, createdAt: new Date().toISOString() });
     setActiveStep(0);
-    setCurrentPage("workbench");
-    setMobileNav(false);
+    navigate("workbench");
   }
 
   function startIdea(idea: string) {
@@ -739,9 +754,11 @@ export default function App() {
   }
 
   function navigate(page: AppPage) {
+    const hash = page === "overview" ? "#home" : `#${page}`;
+    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
     setCurrentPage(page);
-    setMobileNav(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setRouteProject(undefined);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function useTemplate(template: StarterTemplate) {
@@ -1278,45 +1295,24 @@ export default function App() {
   ];
 
   return (
-    <div className="app-shell">
-      <header className="mobile-header">
-        <button className="icon-button" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={20} /></button>
-        <div className="brand compact"><span className="brand-mark"><Box size={20} /></span><strong>PrintPath</strong></div>
-        <span className={`save-state ${saveState}`}><span />{saveState === "saved" ? "Saved" : "Saving"}</span>
-      </header>
-
-      <aside className={`sidebar ${mobileNav ? "open" : ""}`}>
-        <div className="sidebar-top">
-          <div className="brand"><span className="brand-mark"><Box size={24} /></span><div><strong>PrintPath</strong><small>Make it real.</small></div></div>
-          <button className="icon-button close-nav" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={20} /></button>
-          <nav className="main-nav" aria-label="Main navigation">
-            <button className={currentPage === "overview" ? "active" : ""} onClick={() => navigate("overview")}><Home size={18} /><span>Overview</span></button>
-            <button className={currentPage === "projects" ? "active" : ""} onClick={() => navigate("projects")}><Layers3 size={18} /><span>My projects</span><em>{SHOWCASED_PROJECT_COUNT}</em></button>
-            <button className={currentPage === "library" ? "active" : ""} onClick={() => navigate("library")}><Sparkles size={18} /><span>Design library</span></button>
-            <button className={currentPage === "process" ? "active" : ""} onClick={() => navigate("process")}><Link2 size={18} /><span>How it works</span></button>
-            {currentPage === "workbench" && <button className="active" onClick={() => navigate("workbench")}><PencilRuler size={18} /><span>Active workbench</span></button>}
+    <div className="app-shell portfolio-app">
+      <a className="portfolio-skip" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
+      <header className="portfolio-topbar">
+        <div className="portfolio-topbar-inner">
+          <a className="portfolio-wordmark" href="#home" aria-label="PrintPath home"><Box size={20} aria-hidden="true" /> PrintPath</a>
+          <nav className="portfolio-nav" aria-label="Main navigation">
+            {portfolioNav.map(([page, label]) => <a key={page} href={page === "overview" ? "#home" : `#${page}`} aria-current={currentPage === page ? "page" : undefined}>{label}</a>)}
           </nav>
-          <button className="new-project-button" onClick={() => requireMaker(startFresh)}>{accessMode === "maker" ? <Plus size={18} /> : <LockKeyhole size={17} />} New project</button>
+          <div className="portfolio-account">
+            {accessMode === "maker" ? <><a href="#make" className="portfolio-maker" aria-current={currentPage === "make" || currentPage === "workbench" ? "page" : undefined}><Plus size={15} aria-hidden="true" /> Design</a><button className="portfolio-signout" onClick={() => void signOut()} aria-label="Sign out of Maker Mode"><LogOut size={17} /></button></> : <button className="portfolio-maker" onClick={() => requestMakerAccess()}><LockKeyhole size={14} aria-hidden="true" /> Maker sign in</button>}
+          </div>
         </div>
-        <div className="sidebar-bottom">
-          <div className="roadmap-card"><span><Sparkles size={16} /></span><strong>Building in public</strong><p>The living roadmap records shipped decisions, next improvements, and deferred work.</p><a href={roadmapUrl} target="_blank" rel="noreferrer">View roadmap <ChevronRight size={14} /></a></div>
-          <button className={`settings-link ${currentPage === "settings" ? "active" : ""}`} onClick={() => navigate("settings")}><Settings size={18} /> Machine setup</button>
-          {accessMode === "maker" ? (
-            <button className="profile access-profile" onClick={() => void signOut()} aria-label="Sign out of Maker Mode">
-              <span>NY</span><div><strong>{makerName || "Maker Mode"}</strong><small>Protected · sign out</small></div><LogOut size={16} />
-            </button>
-          ) : (
-            <button className="profile access-profile public" onClick={() => requestMakerAccess()}>
-              <span><LockKeyhole size={14} /></span><div><strong>Public showcase</strong><small>Sign in for Maker Mode</small></div><LogIn size={16} />
-            </button>
-          )}
-        </div>
-      </aside>
-      {mobileNav && <button className="nav-backdrop" onClick={() => setMobileNav(false)} aria-label="Close navigation" />}
+      </header>
 
       {currentPage !== "workbench" ? (
         <Dashboard
           page={currentPage}
+          routeProject={routeProject}
           activeProjectName={spec.name}
           nozzle={spec.nozzle}
           plate={spec.plate}
@@ -1351,7 +1347,7 @@ export default function App() {
           onAskAi={askPrintPathAi}
         />
       ) : (
-      <main className="workspace">
+      <main className="workspace" id="main-content" tabIndex={-1}>
         <header className="workspace-header">
           <div>
             <span className="breadcrumb">WORKBENCH <ChevronRight size={13} /> ACTIVE PROJECT</span>
@@ -1424,6 +1420,7 @@ export default function App() {
         </div>
       </main>
       )}
+      <footer className="portfolio-footer"><span>PrintPath <span aria-hidden="true">/</span> Design to print</span><nav aria-label="Utilities"><a href="#make">Design workspace</a><a href="#settings">Machine setup</a><a href={roadmapUrl} target="_blank" rel="noreferrer">Roadmap</a></nav></footer>
       {loginOpen && (
         <div className="access-modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget && !loginSubmitting) {

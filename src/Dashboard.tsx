@@ -1,4 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { DockProject, GalleryCard, PortfolioHome, ProjectBackLink, dockImage, newDock, projectHref, type PortfolioEntry, type PortfolioState } from "./Portfolio";
+import { PrintProjectPage, printProjects } from "./PrintProjects";
 import {
   ArrowRight,
   BadgeCheck,
@@ -43,7 +45,7 @@ import {
   Workflow,
 } from "lucide-react";
 
-export type AppPage = "overview" | "projects" | "library" | "process" | "workbench" | "settings";
+export type AppPage = "overview" | "projects" | "library" | "process" | "make" | "workbench" | "settings";
 
 export type StarterTemplate =
   | "grid-fit-tile" | "loose-tray" | "drawer-strip" | "grid-customizer" | "grid-edge-filler" | "grid-fractional-bin"
@@ -56,6 +58,7 @@ export type StarterTemplate =
 
 type DashboardProps = {
   page: Exclude<AppPage, "workbench">;
+  routeProject?: string;
   activeProjectName: string;
   nozzle: number;
   plate: string;
@@ -101,9 +104,19 @@ type VaseVersionId = "petal-twist" | "leaf-bloom" | "porcelain-reed";
 type PhoneOceanVersionId = "tidepool-buddy" | "capiz-cove" | "cozy-harvest";
 type ConceptProjectId =
   | "pottery-stamps" | "perfume-susan" | "phone-stands" | "ceramic-risers" | "film-camera-tools"
-  | "token-upgrades" | "magnetic-island" | "steam-controller-dock" | "quiet-utility-kit"
-  | "sink-rack-drain-bridge" | "retainer-drying-dock" | "shower-tool-rail" | "printer-stand-wire-panels";
+  | "token-upgrades" | "magnetic-island" | "steam-controller-dock" | "quiet-utility-kit" | "oral-b-dock-slim"
+  | "sink-rack-drain-bridge" | "retainer-drying-dock" | "shower-tool-rail" | "printer-stand-wire-panels" | "printer-stand-plant-shelf" | "printer-stand-drawer";
 type ProjectSelection = "drawer-gap" | "vase" | "seven-wonders" | "cozy" | "magnetic" | ConceptProjectId;
+
+const printPriorities: ReadonlyArray<{ id: ProjectSelection; title: string; step: string }> = [
+  { id: "oral-b-dock-slim", title: "Oral-B Charger Dock", step: "Dry-fit a charger and vertical clip on the R6 sample. Add a front catch before printing the full dock." },
+  { id: "printer-stand-wire-panels", title: "Upper Stand Panels", step: "Fit the ledge for the upper bottom-right panel, then finish the three faces under the desk." },
+  { id: "printer-stand-plant-shelf", title: "Top Shelf", step: "Check bar spacing at both ends, then fit the first two beams and tray samples." },
+  { id: "vase", title: "Porcelain Reed Vase", step: "Slice in white PETG and check the finished vase with water." },
+  { id: "printer-stand-wire-panels", title: "Lower Stand Panels", step: "Print the staged right face and check which existing faces and clips can be reused." },
+  { id: "seven-wonders", title: "7 Wonders Duel Insert", step: "Measure the box interior and the thickest deck with its sleeves." },
+  { id: "magnetic", title: "Magnetic Hex Token Pods", step: "Fit the 6 × 2 mm magnet coupon before printing the trays." },
+];
 
 const SELECTED_VASE_VERSION_KEY = "printpath-selected-vase-version-v2";
 const SELECTED_PHONE_VERSION_KEY = "printpath-selected-phone-ocean-version-v2";
@@ -216,39 +229,112 @@ const conceptProjects: Array<{
   primaryFiles?: Array<{ label: string; url: string; download?: boolean }>;
   files?: Array<{ label: string; detail: string; url: string }>;
   printPlan?: Array<{ range: string; title: string; detail: string; meta: string; ready: boolean }>;
+  printPlanTitle?: string;
+  printPlanSubtitle?: string;
+  questionTitle?: string;
+  fileDrawerTitle?: string;
+  readinessLabel?: string;
+  startLabel?: string;
+  views?: Array<{ id: string; label: string; image: string; caption: string }>;
 }> = [
+  {
+    id: "oral-b-dock-slim",
+    title: "Oral-B Charger Dock",
+    category: "Bathroom",
+    status: "R6 · Current prototype",
+    image: dockImage,
+    renderLabel: "Two chargers, two cups · adapted from André’s MakerWorld design",
+    summary: "A 23 mm dock for two chargers and two cups, with a solid cord tray.",
+    thesis: "Two flat halves and replaceable vertical clips.",
+    description: "R6 restores the original tapered charger openings and keeps the cord crossover. The rear clips work in CAD; a front catch is still needed.",
+    facts: [["250 × 86.05 × 23 mm", "Assembled size"], ["1 plate", "Bambu Lab P1S · PLA"], ["1 h 14 min · 30.3 g", "Charger fit plate"]],
+    modules: [["Cup deck", "Original cup seats and tapered charger openings"], ["Wire tray", "Solid floor with cross-routing lanes"], ["Closure", "Two slide-down rear clips; front catch pending"]],
+    questions: ["Do both cups drop into their recesses without forcing?", "Do both chargers sit flat without pinching their cords?"],
+    prompt: "Dry-fit a charger and vertical clip in the R6 sample. Resolve the front catch before making the full dock. Preserve the support-free layout and CC BY-NC-SA 4.0 attribution.",
+    sources: [["André’s Original MakerWorld Model", "https://makerworld.com/en/models/1203613-oral-b-charger-dock-toothbrush-holder"], ["CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/"]],
+  },
+  {
+    id: "printer-stand-drawer",
+    title: "Printer Stand Tool Drawer",
+    category: "Desk & Workshop",
+    status: "Photo-informed layout · mounts next",
+    image: "/projects/printer-stand-drawer-oct-2026/drawer-closed-study.png",
+    summary: "A narrow black drawer with matching removable side panels, planned around the outlet beneath the worktop.",
+    thesis: "A clean built-in face, with the wiring kept clear behind it.",
+    description: "The current body is 155 × 370 × 110 mm, assembled from two halves. It leaves a 25 mm buffer ahead of the confirmed rear 90 mm cord zone. Four removable cover tiles finish the left and right sides without enclosing the rear outlet. Your photo informs the arrangement, but the actual bearing supports and rail connections still need measurements before printable CAD.",
+    facts: [["155 × 370 × 110 mm", "Candidate body · W × D × H"], ["10 lb / 4.5 kg", "Contents target · not load-rated"], ["Pending CAD", "Plates, grams + time"]],
+    modules: [["Two body halves", "One compartment · reinforced seam to be designed"], ["Matching side panels", "Two removable black tiles per side"], ["Frame-mounted rails", "Positive load support · not cosmetic snap clips"], ["Travel + cord clearance", "Partial extension · positive stops to be designed"]],
+    readinessLabel: "Layout study only · no printable files or verified load rating",
+    startLabel: "Confirm mount measurements",
+    questionTitle: "Three checks before detailed CAD",
+    questions: ["Actual mounting-tube width/depth and the narrowest inside bay width? The outer metal panel may affect bracket access.", "What supports downward load on both sides, and can the rear mounting positions be reached? The photo does not establish a matching right-side rail.", "Does the proposed height clear the spools, and does the full cable/connector stay inside the rear 90 mm zone during use?"],
+    prompt: "Continue revision 2 of Printer Stand Tool Drawer, Oct 2026. Confirmed user inputs: 210 W × 500 D × 150 H mm bay including nominal 15 mm frame members; rear 90 mm is occupied by the outlet/cable; tools and chargers up to 10 lb contents. The 5 mm metal panel is outside the left frame member, not a confirmed inside intrusion. Current unapproved body is 155 × 370 × 110 mm, closed at y=15–385 mm, leaving 25 mm before the rear keep-out at y=410 mm. Nominal clear width is 180 mm with 10 mm side allowances and 5 mm total reserve. Preserve matching removable black side covers, open rear outlet access, positive travel stops, and a mechanically reinforced body seam. The photo shows left-side framing but does not establish matching right-side support or load capacity. Confirm actual mounting-tube profiles, minimum clear width, positive vertical bearing or verified suspension on BOTH sides, accessible rear mounts, spool clearance and cord sweep. Do not generate load-bearing production files or describe the 10 lb target as a rating before the support design and tests are established. If suitable printed support cannot be established, propose rated metal slides/supports with a revised width budget. Save separate confirmed measurements and assumptions.",
+    views: [
+      { id: "closed", label: "Closed", image: "/projects/printer-stand-drawer-oct-2026/drawer-closed-study.png", caption: "Plain black front and matching side covers. Frame and mounts are illustrative, not measured hardware." },
+      { id: "open", label: "Open", image: "/projects/printer-stand-drawer-oct-2026/drawer-product-study.png", caption: "Proposed 160 mm partial extension. Rail profiles, stops and structural joints are not yet designed." },
+      { id: "structure", label: "Supports", image: "/projects/printer-stand-drawer-oct-2026/drawer-cutaway-study.png", caption: "Covers removed to show the support space. Green mount/rail volumes are placeholders; the orange marker represents the rear outlet zone." },
+      { id: "clearance", label: "Clearance", image: "/projects/printer-stand-drawer-oct-2026/clearance-diagram.svg", caption: "Measured-envelope arithmetic, not a physical fit guarantee. Open the full-size diagram to inspect the dimensions." },
+    ],
+    primaryFiles: [
+      { label: "Clearance diagram", url: "/projects/printer-stand-drawer-oct-2026/clearance-diagram.svg" },
+    ],
+    printPlanTitle: "Fit-first development plan",
+    printPlanSubtitle: "Nothing in this project is print-approved yet",
+    printPlan: [
+      { range: "First", title: "Mount + runner coupon", detail: "Measure the real frame members, then test one mounting and guide interface.", meta: "Before full parts", ready: false },
+      { range: "Then", title: "Runner and seam prototype", detail: "Check motion, anti-lift retention, stops, structural support and load behavior away from equipment.", meta: "Support design required", ready: false },
+      { range: "Finally", title: "Drawer + matching side covers", detail: "Two body halves and four cover tiles are the starting layout; mounts, guides and hardware are additional.", meta: "Plate count after CAD", ready: false },
+    ],
+  },
   {
     id: "printer-stand-wire-panels",
     title: "Printer Stand Wire Panels",
     category: "Desk & Workshop",
-    status: "Prototype CAD ready · coupon first",
+    status: "Four upper faces remaining · lower-right slice ready",
     image: "/projects/printer-stand-wire-panels-product-draft.png",
-    renderLabel: "CAD-derived render · 15 mm frame assumption",
-    summary: "Two thin, ribbed black panel systems that hide the lower-side wiring and snap onto the stand's vertical frame poles.",
-    thesis: "Make the visible face quiet and continuous; keep every fit-critical latch small, replaceable, and testable.",
-    description: "Each opening uses ten face-down tiles in a 5 × 2 grid. A 0.8 mm matte face and 3.0 mm ribbed depth stay light while rear slide-lock keys stiffen the seams. Eight separate PETG latch cassettes snap onto the two 15 mm vertical poles, so the worktop edge never needs to be accessed and a worn latch can be replaced without reprinting a tile.",
-    facts: [["13 plates", "Coupon + two panels"], ["≈30–38 hr", "Pre-slice estimate"], ["≈679 g PETG", "Geometry-based material"]],
-    modules: [["20 face tiles", "99.6 mm wide · two fit per P1S plate"], ["26 seam keys", "Hidden rear slide-lock connections"], ["8 frame latches", "Replaceable left/right C-clips"], ["3-fit coupon", "15.2, 15.6, and 16.0 mm internal fits"]],
-    questions: ["Does the 15 mm pole measurement also match its front-to-back depth?", "Which coupon clicks firmly without rattling or leaving white stress marks?", "What is the deepest wire or plug projection behind the proposed panel face?"],
-    prompt: "Continue the Printer Stand Wire Panels prototype. Preserve the 500 × 380 mm and 500 × 400 mm outside dimensions, 5 × 2 tile grids, thin ribbed black faces, hidden seam keys, and replaceable left/right PETG latches. Record the winning 15 mm frame coupon fit, confirm the frame tube depth and rounded-corner shape, and confirm the deepest wire projection before approving the ten full panel plates.",
-    primaryFiles: [
-      { label: "1 · Open prepared P1S coupon", url: "/projects/printer-stand-wire-panels-oct-2026/printer-stand-frame-fit-coupon-p1s-petg-oct-2026.3mf", download: true },
-      { label: "Raw coupon STL", url: "/projects/printer-stand-wire-panels-oct-2026/printer-stand-frame-fit-coupon-15mm-oct-2026.stl", download: true },
-      { label: "Print + assembly guide", url: "/projects/printer-stand-wire-panels-oct-2026/PRINT-GUIDE.md" },
+    renderLabel: "Original enclosure study",
+    summary: "Four rows of matte black panels with hidden clips, rail ledges, and rear seam keys.",
+    thesis: "Print the missing hardware in batches and the faces one at a time.",
+    description: "The upper bottom-left and bottom-center are covered. The next upper face is bottom-right above the middle bar, followed by the three faces directly under the desk. The corrected lower-right face is ready for the separate lower opening.",
+    facts: [["189.7 mm", "Nominal upper face height"], ["199.7 mm", "Nominal lower face height"], ["0.6 mm", "Nominal seam"]],
+    modules: [["Upper bottom-right", "Match the existing center face and middle-bar support"], ["Three desk-edge faces", "Use one common flush line with concealed ledges"], ["Lower-right face", "Ready on one plate with the fitted clips reused"]],
+    questions: ["What is the desk-side rail height and setback?", "Can the remaining lower positions reuse previously printed faces or hardware?"],
+    prompt: "Continue the printer stand wire panel enclosure with four rows of three. Use the smooth outside face to define handedness. Finish the upper bottom-right and then the desk-edge right, center and left. Fit the hidden ledges to the actual frame. Batch missing hardware and slice one face per plate. Reuse the confirmed hardware and lower-right slice for the separate lower opening.",
+    primaryFiles: [{ label: "Original enclosure study", url: "/projects/printer-stand-wire-panels-oct-2026/PRINT-GUIDE.md" }],
+    printPlan: [
+      { range: "Upper 1", title: "Bottom-right upper face", detail: "Fit to the middle bar and existing center seam.", meta: "Support geometry pending", ready: false },
+      { range: "Upper 2–4", title: "Desk-edge right, center and left", detail: "Set one flush line and batch the missing ledges.", meta: "Rail height and setback pending", ready: false },
+      { range: "Lower 1", title: "Corrected lower-right face", detail: "Use the two fitted post clips and the existing keys.", meta: "Sliced · 2 h 34 min · 93.57 g PLA", ready: true },
+    ],
+    printPlanTitle: "Current panel sequence",
+    printPlanSubtitle: "Upper faces first, with the lower opening tracked separately",
+  },
+  {
+    id: "printer-stand-plant-shelf",
+    title: "Printer Stand Plant Shelf Topper",
+    category: "Plants",
+    status: "Two-beam fit plate sliced · measure bar spans",
+    image: "/projects/stand-crossbeam-shelf-current.png",
+    renderLabel: "Crossbeam and lift-off tray schematic",
+    summary: "Six low-profile beams support three removable trays with a flush-looking front face.",
+    thesis: "Let the saddles adjust to the frame and keep the trays square.",
+    description: "Use two 30 mm-wide beams per tray. Each rear saddle has 3 mm of travel to accommodate the measured difference across the bars. Fit two production-sized beams and three tray samples first, then build the end, center and opposite end trays.",
+    facts: [["6 beams", "30 mm wide"], ["3 trays", "28 mm target lip"], ["210–213 mm", "Current fit window, outside to outside"]],
+    modules: [["Two-beam fit kit", "Two full beams, rear saddles, keepers, and three interface samples"], ["First end tray", "Set clearance at the tighter end and verify the fascia"], ["Four support assemblies", "Reuse the initial pair and batch the missing hardware"], ["Center and opposite end trays", "One tray per plate; align both seams"]],
+    questions: ["What is the outside-to-outside bar spacing at the narrow and wide ends?", "How much room is available behind the fascia and rear lip?", "What load can the finished shelf support after assembly?"],
+    prompt: "Continue the top shelf with six 30 mm crossbeams and three lift-off trays. The current fit kit covers 210–213 mm outside span across nominal 15 mm bars. Measure both ends before printing. Fit the two beams and interface samples, then one full end tray before duplicating the remaining supports. Verify finished shelf capacity before use.",
+    views: [
+      { id: "current", label: "Current design", image: "/projects/stand-crossbeam-shelf-current.png", caption: "Six beam supports and a straight front line across three removable trays." },
+      { id: "v2", label: "Earlier V2", image: "/projects/printer-stand-plant-shelf-v2-oct-2026/direct-seat-installed.png", caption: "Earlier integrated-saddle study." },
+      { id: "v1", label: "Earlier V1", image: "/projects/printer-stand-plant-shelf-product-draft.png", caption: "Earlier raised-support study." },
     ],
     printPlan: [
-      { range: "Plate 1", title: "Frame-fit coupon", detail: "Print this now and test all three latch fits on the actual stand.", meta: "Ready · 25m 54s · 5.91 g PETG", ready: true },
-      { range: "Plates 2–6", title: "Panel 1 · 500 × 380 mm", detail: "Five numbered tile plates form the upper opening.", meta: "Print after the coupon passes", ready: false },
-      { range: "Plates 7–11", title: "Panel 2 · 500 × 400 mm", detail: "Five numbered tile plates form the lower opening.", meta: "Print after the coupon passes", ready: false },
-      { range: "Plates 12–13", title: "Seams + frame latches", detail: "One seam-key plate, then both latch packs together.", meta: "Print after choosing the winning fit", ready: false },
+      { range: "Test", title: "Fit the support and tray samples", detail: "Measure both bar spans first, then check the seam and fascia with two beams.", meta: "Sliced · 9 h 58 min · 253.67 g PLA", ready: false },
+      { range: "First tray", title: "Print one full end tray", detail: "Use the two tested beams and the tightest measured frame depth.", meta: "Final CAD and slice pending", ready: false },
+      { range: "Finish", title: "Batch four beams and print two trays", detail: "Print the center and far-end trays one at a time.", meta: "After full tray and support check", ready: false },
     ],
-    files: [
-      ...Array.from({ length: 5 }, (_, index) => ({ label: `Panel 1 · Plate ${index + 1}`, detail: "500 × 380 mm cover", url: `/projects/printer-stand-wire-panels-oct-2026/printer-stand-panel-1-plate-0${index + 1}-oct-2026.stl` })),
-      ...Array.from({ length: 5 }, (_, index) => ({ label: `Panel 2 · Plate ${index + 1}`, detail: "500 × 400 mm cover", url: `/projects/printer-stand-wire-panels-oct-2026/printer-stand-panel-2-plate-0${index + 1}-oct-2026.stl` })),
-      { label: "Seam key pack", detail: "26 hidden rear connectors", url: "/projects/printer-stand-wire-panels-oct-2026/printer-stand-seam-key-26-pack-oct-2026.stl" },
-      { label: "Left latch pack", detail: "4 replaceable 15.6 mm clips", url: "/projects/printer-stand-wire-panels-oct-2026/printer-stand-frame-latch-left-4-pack-oct-2026.stl" },
-      { label: "Right latch pack", detail: "4 replaceable 15.6 mm clips", url: "/projects/printer-stand-wire-panels-oct-2026/printer-stand-frame-latch-right-4-pack-oct-2026.stl" },
-    ],
+    printPlanTitle: "Support and tray print order",
+    printPlanSubtitle: "Check the bar span before committing to the two-beam plate",
   },
   {
     id: "sink-rack-drain-bridge",
@@ -429,6 +515,24 @@ const conceptProjects: Array<{
   },
 ];
 
+// Saved versions stay inside their parent project rather than inflating the count.
+const activeConcepts = new Set<ConceptProjectId>(["phone-stands", "printer-stand-wire-panels", "printer-stand-plant-shelf", "printer-stand-drawer"]);
+const portfolioEntries: PortfolioEntry[] = [
+  { id: "drawer-gap", title: "Drawer Gap Tray", category: "Desk & Workshop", image: "/projects/drawer-gap-tray-aug-2026-product.png", state: "Completed" },
+  newDock,
+  ...printProjects,
+  { id: "magnetic", title: "Magnetic Hex Token Pods", category: "Board Games", image: "/projects/magnetic-hex-token-two-pod-starter-kit-aug-2026-product.png?v=1", state: "Ready to print" },
+  { id: "vase", title: "Porcelain Reed Vase", category: "Plants", image: "/projects/porcelain-reed-vase-aug-2026-product.png", state: "In progress" },
+  { id: "seven-wonders", title: "7 Wonders Duel", category: "Board Games", image: "/projects/seven-wonders-duel-organizer-concept.svg?v=2", state: "In progress" },
+  { id: "cozy", title: "Cozy Stickerville", category: "Board Games", image: "/projects/cozy-stickerville-organizer-concept.svg?v=2", state: "In progress" },
+  ...conceptProjects.filter((project) => project.id !== newDock.id).map((project): PortfolioEntry => ({
+    id: project.id, title: project.title, category: project.category, image: project.image,
+    state: activeConcepts.has(project.id) ? "In progress" : "Concepts",
+  })),
+];
+export const SHOWCASED_PROJECT_COUNT = portfolioEntries.length;
+const featuredProjects = portfolioEntries.filter(({ id }) => id === "drawer-gap" || id === "vase" || id === "magnetic");
+
 function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
   return (
     <header className="page-header">
@@ -471,116 +575,44 @@ function GridTileGraphic() {
   );
 }
 
-function OverviewPage(props: DashboardProps) {
+function DesignPage(props: DashboardProps) {
   const [idea, setIdea] = useState("");
   const [aiBrief, setAiBrief] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
-  const suggestions = ["A holder for…", "An organizer that fits…", "A replacement for…"];
 
   async function askAi() {
-    if (props.accessMode !== "maker") {
-      props.onRequestAccess();
-      return;
-    }
+    if (props.accessMode !== "maker") { props.onRequestAccess(); return; }
     setAiLoading(true);
     setAiBrief("");
     setAiError("");
-    try {
-      setAiBrief(await props.onAskAi(idea.trim()));
-    } catch (error) {
-      setAiError(error instanceof Error ? error.message : "PrintPath AI could not complete that request.");
-    } finally {
-      setAiLoading(false);
-    }
+    try { setAiBrief(await props.onAskAi(idea.trim())); }
+    catch (error) { setAiError(error instanceof Error ? error.message : "Could not complete that request."); }
+    finally { setAiLoading(false); }
   }
 
   return (
     <>
-      <PageHeader
-        eyebrow="Overview"
-        title="What should we make?"
-        description="Describe the problem first. PrintPath will turn it into measurements, checks, and a P1S-ready plan."
-        action={<button className="primary-button page-action" onClick={props.onNewProject}><Plus size={17} /> New project</button>}
-      />
-
-      <div className="overview-grid">
-        <section className="confidence-hero make-design-hero">
-          <div className="confidence-copy make-design-copy">
-            <span className="recommendation-tag"><WandSparkles size={14} /> Design workspace</span>
-            <span className="page-eyebrow">Start with ordinary words</span>
-            <h2>Make a Design.</h2>
-            <p>Tell us what should fit, hold, replace, or organize. You do not need CAD language or perfect measurements yet.</p>
-            <div className="idea-composer">
-              <textarea value={idea} onChange={(event) => setIdea(event.target.value)} rows={3} placeholder="Example: A narrow tray for the bathroom drawer that fits between the sink pipes…" />
-              <div className="idea-composer-footer">
-                <div className="idea-suggestions">{suggestions.map((suggestion) => <button key={suggestion} onClick={() => setIdea(suggestion)}>{suggestion}</button>)}</div>
-                <div className="idea-actions">
-                  <button className="guided-design-button" disabled={!idea.trim()} onClick={() => props.onStartIdea(idea.trim())}>Guided setup</button>
-                  <button className="primary-button" disabled={!idea.trim() || aiLoading || props.accessMode === "checking"} onClick={() => void askAi()}>
-                    {props.accessMode === "maker" ? <WandSparkles size={16} /> : <LockKeyhole size={15} />}
-                    {aiLoading ? "Thinking…" : props.accessMode === "maker" ? "Ask PrintPath AI" : "Unlock AI"}
-                  </button>
-                </div>
-              </div>
-              <div className={`ai-access-note ${props.accessMode}`}>
-                {props.accessMode === "maker"
-                  ? <><ShieldCheck size={14} /><span>{props.aiConfigured ? "Protected Maker Mode · AI requests are authenticated and rate-limited." : "Maker Mode is unlocked · add an OpenAI key to activate AI briefs."}</span></>
-                  : <><LockKeyhole size={14} /><span>Public preview · browsing is free; AI requests require Maker Mode.</span></>}
-              </div>
-              {aiError && <p className="ai-response-error" role="alert">{aiError}</p>}
-              {aiBrief && <div className="ai-brief"><span>AI DESIGN INTAKE</span><p>{aiBrief}</p><button onClick={() => props.onStartIdea(`${idea.trim()}\n\nPrintPath AI intake:\n${aiBrief}`)}>Continue with this brief <ArrowRight size={14} /></button></div>}
-            </div>
-          </div>
-          <div className="design-orbit" aria-hidden="true">
-            <span className="orbit-core"><WandSparkles size={35} /></span>
-            <span className="orbit-item orbit-one"><Ruler size={17} /><em>Measure</em></span>
-            <span className="orbit-item orbit-two"><ShieldCheck size={17} /><em>Check</em></span>
-            <span className="orbit-item orbit-three"><Printer size={17} /><em>Prepare</em></span>
-            <i className="orbit-ring ring-one" /><i className="orbit-ring ring-two" />
-          </div>
-        </section>
-
-        <section className="overview-printer-card">
-          <PrinterProfile nozzle={props.nozzle} plate={props.plate} />
-          <div className="safe-defaults">
-            <span><BadgeCheck size={18} /></span>
-            <div><strong>Safe starting profile</strong><p>0.4 mm nozzle · 0.20 mm layer · PLA · {props.plate}</p></div>
-          </div>
-          <button className="text-link" onClick={() => props.onNavigate("settings")}>Review machine setup <ChevronRight size={15} /></button>
-        </section>
-      </div>
-
-      <div className="overview-lower-grid">
-        <section className="page-card recent-projects">
-          <div className="card-heading-row"><div><span className="page-eyebrow">Your projects</span><h2>Pick up where you left off</h2></div><button className="text-link" onClick={() => props.onNavigate("projects")}>View all <ChevronRight size={15} /></button></div>
-          <button className="recent-project-row" onClick={() => props.onNavigate("projects")}>
-            <span className="project-cover-thumb"><img src="/projects/porcelain-reed-vase-aug-2026-product.png" alt="Rendered Porcelain Reed Vase" /></span>
-            <div><strong>Porcelain Reed Vase</strong><small>≈9–11 hr · ≈275 g PETG · 3 saved versions</small></div>
-            <span className="review-mini">Review draft</span>
-            <ChevronRight size={17} />
-          </button>
-          <button className="recent-project-row" onClick={props.onOpenProject}>
-            <span className="project-cover-thumb"><img src="/projects/drawer-gap-tray-aug-2026-product.png" alt="Rendered Drawer Gap Tray" /></span>
-            <div><strong>Drawer Gap Tray</strong><small>254.4 × 39.4 × 49.4 mm · one part</small></div>
-            <span className="completed-mini"><Check size={12} /> Completed</span>
-            <ChevronRight size={17} />
-          </button>
-        </section>
-
-        <section className="page-card compound-preview">
-          <span className="page-eyebrow">When a project has many parts</span>
-          <h2>You’ll get a plate-by-plate plan.</h2>
-          <div className="mini-plates" aria-hidden="true"><span><i /><i /></span><span><i /><i /><i /></span><span><i /></span></div>
-          <p>Every compound project will show part names, plate order, estimated time, assembly order, and a test-fit checkpoint.</p>
-          <button className="text-link" onClick={() => props.onNavigate("projects")}>See the multi-part scaffold <ArrowRight size={15} /></button>
-        </section>
-      </div>
+      <header className="folio-simple-heading"><p className="folio-label">Maker workspace</p><h1>Start a design</h1><p>Describe what you want to fit, hold, or organize.</p></header>
+      <section className="folio-maker-form">
+        <label htmlFor="folio-idea">Your idea</label>
+        <textarea id="folio-idea" value={idea} onChange={(event) => setIdea(event.target.value)} rows={4} placeholder="A narrow tray for the gap next to my drawer organizer…" />
+        <div className="folio-maker-actions">
+          <button className="primary-button" disabled={!idea.trim()} onClick={() => props.onStartIdea(idea.trim())}>Guided setup <ArrowRight size={16} /></button>
+          <button className="secondary-button" disabled={!idea.trim() || aiLoading || props.accessMode === "checking"} onClick={() => void askAi()}>{props.accessMode === "maker" ? <WandSparkles size={16} /> : <LockKeyhole size={15} />}{aiLoading ? "Thinking…" : "Ask PrintPath AI"}</button>
+        </div>
+        {props.accessMode === "maker" && !props.aiConfigured && <p>AI is not configured for this workspace.</p>}
+        {aiError && <p className="ai-response-error" role="alert">{aiError}</p>}
+        {aiBrief && <div className="folio-ai-brief"><p>{aiBrief}</p><button className="text-link" onClick={() => props.onStartIdea(idea.trim() + "\n\nPrintPath AI intake:\n" + aiBrief)}>Continue with this brief <ArrowRight size={14} /></button></div>}
+        <div className="folio-maker-actions"><button className="text-link" onClick={props.onNewProject}>Start blank <ArrowRight size={14} /></button>{props.accessMode === "maker" && <button className="text-link" onClick={props.onOpenProject}>Resume active design <ArrowRight size={14} /></button>}</div>
+      </section>
     </>
   );
 }
 
 function ConceptProjectDetail({ project, onStart }: { project: (typeof conceptProjects)[number]; onStart: (idea: string) => void }) {
+  const [selectedView, setSelectedView] = useState("closed");
+  const view = project.views?.find((item) => item.id === selectedView) ?? project.views?.[0];
   return (
     <section className="organizer-concept concept-project-detail page-card" aria-labelledby={`${project.id}-title`}>
       <div className="card-heading-row">
@@ -588,23 +620,30 @@ function ConceptProjectDetail({ project, onStart }: { project: (typeof conceptPr
         <span className="research-badge"><Sparkles size={14} /> {project.status}</span>
       </div>
       <div className="organizer-concept-grid">
-        <div className={`organizer-concept-art ${project.renderLabel ? "geometry-render-art" : ""}`}><img src={project.image} alt={`${project.title} ${project.renderLabel ? "CAD render" : "concept diagram"}`} />{project.renderLabel && <span className="geometry-render-label">{project.renderLabel}</span>}</div>
+        {view ? <div className="project-study-gallery">
+          <div className="project-study-image"><img src={view.image} alt={`${project.title} — ${view.label} layout study`} /></div>
+          <div className="project-study-views" role="group" aria-label={`${project.title} design views`}>{project.views?.map((item) => <button type="button" key={item.id} aria-pressed={view.id === item.id} onClick={() => setSelectedView(item.id)}>{item.label}</button>)}</div>
+          <p aria-live="polite">{view.caption}</p>
+          <a href={view.image} target="_blank" rel="noreferrer">Open {view.label.toLowerCase()} view full-size <ExternalLink size={14} /></a>
+        </div> : <div className={`organizer-concept-art ${project.renderLabel ? "geometry-render-art" : ""}`}><img src={project.image} alt={`${project.title} ${project.renderLabel ? "CAD render" : "concept diagram"}`} />{project.renderLabel && <span className="geometry-render-label">{project.renderLabel}</span>}</div>}
         <div className="organizer-concept-copy">
-          <span className="recommendation-tag"><BadgeCheck size={14} /> {project.primaryFiles ? "Prototype CAD ready · physical fit still required" : "P1S-aware starting direction · dimensions still required"}</span>
+          <span className="recommendation-tag">{project.readinessLabel ? <Ruler size={14} /> : <BadgeCheck size={14} />} {project.readinessLabel ?? (project.primaryFiles ? "Prototype CAD ready · physical fit still required" : "P1S-aware starting direction · dimensions still required")}</span>
           <h3>{project.thesis}</h3>
           <p>{project.description}</p>
           <div className="project-spec-strip concept-facts">
             {project.facts.map(([value, label]) => <span key={label}><Ruler size={16} /><small>{label}</small><strong>{value}</strong></span>)}
           </div>
+          {project.primaryFiles && <div className="project-primary-actions">{project.primaryFiles.map((file, index) => <a className={index === 0 ? "primary-button" : "secondary-button"} href={file.url} download={file.download || undefined} target={file.download ? undefined : "_blank"} rel={file.download ? undefined : "noreferrer"} key={file.url}>{file.download ? <Download size={16} /> : <ExternalLink size={16} />}{file.label}</a>)}</div>}
+          <details className="folio-disclosure"><summary>Design details <ChevronRight size={16} aria-hidden="true" /></summary>
           <div className="organizer-module-grid concept-module-grid">
             {project.modules.map(([name, detail]) => <span key={name}><Box size={17} /><strong>{name}</strong><small>{detail}</small></span>)}
           </div>
-          {project.printPlan && <div className="project-print-plan" aria-label="Plate-by-plate print plan"><div className="project-print-plan-heading"><span>13-plate print order</span><small>Only Plate 1 is ready now</small></div>{project.printPlan.map((phase) => <div className={`project-print-plan-step ${phase.ready ? "is-ready" : "is-gated"}`} key={phase.range}><span className="project-print-plan-status">{phase.ready ? <Check size={14} /> : <LockKeyhole size={13} />}</span><div><small>{phase.range}</small><strong>{phase.title}</strong><p>{phase.detail}</p></div><b>{phase.meta}</b></div>)}</div>}
-          <div className="concept-question-list"><strong>{project.primaryFiles ? "Three checks before full-panel printing" : "Three answers unlock CAD"}</strong>{project.questions.map((question, index) => <span key={question}><b>{index + 1}</b>{question}</span>)}</div>
-          {project.primaryFiles && <div className="project-primary-actions">{project.primaryFiles.map((file, index) => <a className={index === 0 ? "primary-button" : "secondary-button"} href={file.url} download={file.download || undefined} target={file.download ? undefined : "_blank"} rel={file.download ? undefined : "noreferrer"} key={file.url}>{index === 0 ? <Download size={16} /> : <ShieldCheck size={16} />}{file.label}</a>)}</div>}
-          {project.files && <details className="project-file-drawer"><summary><span>Panel plates and connector packs</span><small>{project.files.length} printable files</small><ChevronRight size={16} /></summary><div className="project-file-grid">{project.files.map((file) => <a href={file.url} download key={file.url}><Download size={15} /><span><strong>{file.label}</strong><small>{file.detail}</small></span></a>)}</div></details>}
-          <button className={project.primaryFiles ? "secondary-button organizer-start" : "primary-button organizer-start"} onClick={() => onStart(project.prompt)}>{project.primaryFiles ? "Record coupon result" : "Start measurements"} <ArrowRight size={16} /></button>
+          {project.printPlan && <div className="project-print-plan" aria-label="Plate-by-plate print plan"><div className="project-print-plan-heading"><span>{project.printPlanTitle ?? "Plate-by-plate print order"}</span><small>{project.printPlanSubtitle ?? "Fit confirmation comes first"}</small></div>{project.printPlan.map((phase) => <div className={`project-print-plan-step ${phase.ready ? "is-ready" : "is-gated"}`} key={phase.range}><span className="project-print-plan-status">{phase.ready ? <Check size={14} /> : <LockKeyhole size={13} />}</span><div><small>{phase.range}</small><strong>{phase.title}</strong><p>{phase.detail}</p></div><b>{phase.meta}</b></div>)}</div>}
+          <div className="concept-question-list"><strong>{project.questionTitle ?? (project.primaryFiles ? "Three checks before full-panel printing" : "Three answers unlock CAD")}</strong>{project.questions.map((question, index) => <span key={question}><b>{index + 1}</b>{question}</span>)}</div>
+          {project.files && <details className="project-file-drawer"><summary><span>{project.fileDrawerTitle ?? "Panel plates and connector packs"}</span><small>{project.files.length} printable files</small><ChevronRight size={16} /></summary><div className="project-file-grid">{project.files.map((file) => <a href={file.url} download key={file.url}><Download size={15} /><span><strong>{file.label}</strong><small>{file.detail}</small></span></a>)}</div></details>}
+          <button className={project.primaryFiles ? "secondary-button organizer-start" : "primary-button organizer-start"} onClick={() => onStart(project.prompt)}>{project.startLabel ?? (project.primaryFiles ? "Record coupon result" : "Start measurements")} <ArrowRight size={16} /></button>
           {project.sources && <div className="organizer-sources"><span>Research:</span>{project.sources.map(([label, url]) => <a href={url} target="_blank" rel="noreferrer" key={url}>{label}</a>)}</div>}
+          </details>
         </div>
       </div>
     </section>
@@ -658,8 +697,27 @@ function PhoneStandProjectDetail({
   );
 }
 
+const galleryFilters = ["All", "Completed", "Ready to print", "In progress", "Concepts"] as const;
+
+function ProjectsIndex() {
+  const [filter, setFilter] = useState<(typeof galleryFilters)[number]>("All");
+  const groups = galleryFilters.slice(1) as PortfolioState[];
+  return <>
+    <header className="folio-simple-heading"><p className="folio-label">PrintPath portfolio</p><h1>Projects</h1></header>
+    <div className="folio-filters" role="group" aria-label="Filter projects by status">
+      {galleryFilters.map((item) => <button key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
+    </div>
+    {groups.filter((group) => (filter === group || filter === "All") && !(filter === "All" && group === "Concepts")).map((group) => <section className="folio-section" key={group} aria-label={group}>
+      <div className="folio-section-heading"><h2>{group}</h2></div>
+      <div className="folio-grid">{portfolioEntries.filter((item) => item.state === group).map((item) => <GalleryCard item={item} key={item.id} />)}</div>
+    </section>)}
+    {filter === "All" && <details className="folio-disclosure"><summary>Concepts <ChevronRight size={16} aria-hidden="true" /></summary><div className="folio-grid">{portfolioEntries.filter((item) => item.state === "Concepts").map((item) => <GalleryCard key={item.id} item={item} />)}</div></details>}
+    {filter === "All" && <details className="folio-disclosure"><summary>Print queue <ChevronRight size={16} aria-hidden="true" /></summary><ol className="folio-queue">{printPriorities.map(({ id, title, step }) => <li key={title}><a href={projectHref(id)}>{title}</a><p>{step}</p></li>)}</ol></details>}
+  </>;
+}
+
 function ProjectsPage(props: DashboardProps) {
-  const [selectedProject, setSelectedProject] = useState<ProjectSelection>("vase");
+  const selectedProject = portfolioEntries.find((entry) => entry.id === props.routeProject)?.id;
   const [selectedVaseId, setSelectedVaseId] = useState<VaseVersionId>(() => {
     try {
       const saved = localStorage.getItem(SELECTED_VASE_VERSION_KEY);
@@ -679,85 +737,23 @@ function ProjectsPage(props: DashboardProps) {
   });
   const selectedPhoneVersion = phoneOceanVersions.find((version) => version.id === selectedPhoneVersionId) ?? phoneOceanVersions[2];
   const phoneStandProject = conceptProjects.find((project) => project.id === "phone-stands") ?? conceptProjects[0];
-  const chooseProject = (id: ProjectSelection) => {
-    setSelectedProject(id);
-    requestAnimationFrame(() => document.getElementById("selected-project-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  };
   const selectVase = (id: VaseVersionId) => {
-    setSelectedProject("vase");
     setSelectedVaseId(id);
     try { localStorage.setItem(SELECTED_VASE_VERSION_KEY, id); } catch { /* Local persistence is optional. */ }
-    requestAnimationFrame(() => document.getElementById("selected-project-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
   const selectPhoneVersion = (id: PhoneOceanVersionId) => {
-    setSelectedProject("phone-stands");
     setSelectedPhoneVersionId(id);
     try { localStorage.setItem(SELECTED_PHONE_VERSION_KEY, id); } catch { /* Local persistence is optional. */ }
   };
+  if (!selectedProject) return <ProjectsIndex />;
+  if (selectedProject === newDock.id) return <><ProjectBackLink /><DockProject /></>;
+  const printProject = printProjects.find((project) => project.id === selectedProject);
+  if (printProject) return <><ProjectBackLink /><PrintProjectPage project={printProject} /></>;
   return (
     <>
-      <PageHeader
-        eyebrow="My projects"
-        title="Every print has a plan."
-        description="Single parts stay simple. Compound projects are broken into plates, checkpoints, and assembly steps."
-        action={<button className="primary-button page-action" onClick={props.onNewProject}><Plus size={17} /> New project</button>}
-      />
-
-      <section className="project-index-section" aria-labelledby="completed-projects-title">
-        <div className="project-index-heading">
-          <div><span className="page-eyebrow">Completed</span><h2 id="completed-projects-title">Ready whenever you need them</h2></div>
-          <span>1 project</span>
-        </div>
-        <div className="project-index-grid">
-          <button className={`project-index-card ${selectedProject === "drawer-gap" ? "selected" : ""}`} aria-pressed={selectedProject === "drawer-gap"} onClick={() => chooseProject("drawer-gap")}>
-            <span className="project-index-art"><img src="/projects/drawer-gap-tray-aug-2026-product.png" alt="Drawer Gap Tray render" /><em className="project-index-badge complete"><Check size={12} /> Completed</em></span>
-            <span className="project-index-copy"><span><strong>Drawer Gap Tray</strong><small>Ready to reprint</small></span><ChevronRight size={18} /></span>
-          </button>
-        </div>
-      </section>
-
-      <section className="project-index-section" aria-labelledby="active-projects-title">
-        <div className="project-index-heading">
-          <div><span className="page-eyebrow">Active projects</span><h2 id="active-projects-title">Continue your latest work</h2></div>
-          <span>4 projects</span>
-        </div>
-        <div className="project-index-grid">
-          <button className={`project-index-card ${selectedProject === "vase" ? "selected" : ""}`} aria-pressed={selectedProject === "vase"} onClick={() => chooseProject("vase")}>
-            <span className="project-index-art"><img src="/projects/porcelain-reed-vase-aug-2026-product.png" alt="Porcelain Reed Vase render" /><em className="project-index-badge recent">Most recent</em></span>
-            <span className="project-index-copy"><span><strong>Porcelain Reed Vase</strong><small>Vase STL ready · bouquet study</small></span><ChevronRight size={18} /></span>
-          </button>
-          <button className={`project-index-card ${selectedProject === "seven-wonders" ? "selected" : ""}`} aria-pressed={selectedProject === "seven-wonders"} onClick={() => chooseProject("seven-wonders")}>
-            <span className="project-index-art"><img src="/projects/seven-wonders-duel-organizer-concept.svg?v=2" alt="7 Wonders Duel organizer concept" /><em className="project-index-badge">Fit check</em></span>
-            <span className="project-index-copy"><span><strong>7 Wonders Duel</strong><small>Confirm box and sleeves</small></span><ChevronRight size={18} /></span>
-          </button>
-          <button className={`project-index-card ${selectedProject === "cozy" ? "selected" : ""}`} aria-pressed={selectedProject === "cozy"} onClick={() => chooseProject("cozy")}>
-            <span className="project-index-art"><img src="/projects/cozy-stickerville-organizer-concept.svg?v=2" alt="Cozy Stickerville organizer concept" /><em className="project-index-badge">Fit check</em></span>
-            <span className="project-index-copy"><span><strong>Cozy Stickerville</strong><small>Confirm box and save box</small></span><ChevronRight size={18} /></span>
-          </button>
-          <button className={`project-index-card ${selectedProject === "magnetic" ? "selected" : ""}`} aria-pressed={selectedProject === "magnetic"} onClick={() => chooseProject("magnetic")}>
-            <span className="project-index-art"><img src="/projects/magnetic-hex-token-two-pod-starter-kit-aug-2026-product.png?v=1" alt="Magnetic Hex Token Pods render" /><em className="project-index-badge ready">STL ready</em></span>
-            <span className="project-index-copy"><span><strong>Magnetic Hex Token Pods</strong><small>Print the fit coupon first</small></span><ChevronRight size={18} /></span>
-          </button>
-        </div>
-      </section>
-
-      <section className="project-index-section concept-index-section" aria-labelledby="concept-projects-title">
-        <div className="project-index-heading">
-          <div><span className="page-eyebrow">Concept queue</span><h2 id="concept-projects-title">New projects to measure and shape</h2></div>
-          <span>{conceptProjects.length} projects</span>
-        </div>
-        <div className="project-index-grid concept-index-grid">
-          {conceptProjects.map((project) => <button className={`project-index-card ${selectedProject === project.id ? "selected" : ""}`} aria-pressed={selectedProject === project.id} onClick={() => chooseProject(project.id)} key={project.id}>
-            <span className="project-index-art"><img src={project.image} alt={`${project.title} concept`} /><em className="project-index-badge concept">Concept</em></span>
-            <span className="project-index-copy"><span><strong>{project.title}</strong><small>{project.status}</small></span><ChevronRight size={18} /></span>
-          </button>)}
-        </div>
-      </section>
-
-      <div className="project-detail-heading" id="selected-project-detail">
-        <span className="page-eyebrow">Selected project</span>
-        <h2>Quick overview, diagram, and print details</h2>
-      </div>
+      <ProjectBackLink />
+      <h1 className="folio-detail-context">{portfolioEntries.find((item) => item.id === selectedProject)?.title}</h1>
 
       {selectedProject === "vase" && <>
       <section className="completed-project-feature design-review-feature page-card">
@@ -973,91 +969,44 @@ const catalogTemplates: Array<{
 
 function LibraryPage(props: DashboardProps) {
   const [activeCategory, setActiveCategory] = useState<(typeof catalogCategories)[number]>("Popular");
-  const visibleTemplates = useMemo(
-    () => activeCategory === "Popular" ? catalogTemplates.filter((template) => template.popular) : catalogTemplates.filter((template) => template.category === activeCategory),
-    [activeCategory],
-  );
-  return (
-    <>
-      <PageHeader eyebrow="Design library" title="Start with something familiar." description="Choose a simple pattern, then PrintPath will ask only for the dimensions and decisions that change the result." />
-      <section className="minimal-library page-card">
-        <div className="minimal-library-heading">
-          <div><span className="page-eyebrow">Templates</span><h2>{activeCategory === "Popular" ? "Useful starting points" : activeCategory}</h2><p>{visibleTemplates.length} focused options · select one to begin the measured setup.</p></div>
-          <span className="profile-context"><Printer size={14} /> P1S · {props.nozzle} mm · {props.plate}</span>
-        </div>
-        <div className="catalog-filters minimal-catalog-filters" aria-label="Template categories">{catalogCategories.map((category) => <button key={category} className={activeCategory === category ? "active" : ""} onClick={() => setActiveCategory(category)}>{category}<span>{category === "Popular" ? catalogTemplates.filter((item) => item.popular).length : catalogTemplates.filter((item) => item.category === category).length}</span></button>)}</div>
-        <div className="minimal-template-list">
-          {visibleTemplates.map((template) => {
-            const Icon = template.icon;
-            return (
-              <button className="minimal-template-item" key={template.id} onClick={() => props.onUseTemplate(template.id)}>
-                <span className={`minimal-template-icon tone-${template.tone}`}><Icon size={20} /></span>
-                <span className="minimal-template-copy"><em>{template.category}</em><strong>{template.title}</strong><small>{template.description}</small></span>
-                <span className="minimal-template-meta"><small>You provide</small><strong>{template.input}</strong></span>
-                <ArrowRight size={17} />
-              </button>
-            );
-          })}
-        </div>
-      </section>
-    </>
-  );
+  const visible = catalogTemplates.filter((item) => activeCategory === "Popular" ? item.popular : item.category === activeCategory);
+  return <>
+    <header className="folio-simple-heading"><p className="folio-label">Design library</p><h1>Templates</h1><p>Start with a pattern. Make it fit your space.</p></header>
+    <div className="folio-filters" role="group" aria-label="Template categories">{catalogCategories.map((category) => <button key={category} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
+    <div className="folio-template-grid">{visible.map((item) => {
+      const Icon = item.icon;
+      return <button key={item.id} className="folio-template" onClick={() => props.onUseTemplate(item.id)}>
+        <span className={`minimal-template-icon tone-${item.tone}`}><Icon size={22} aria-hidden="true" /></span>
+        <span><strong>{item.title}</strong><small>{item.input}</small></span><ArrowRight size={16} aria-hidden="true" />
+      </button>;
+    })}</div>
+  </>;
 }
 
 function ProcessPage(props: DashboardProps) {
   const connected = props.bridgeStatus === "online";
-  const processSteps = [
-    { icon: Sparkles, label: "Describe", detail: "Start with the problem, object, and where it needs to fit." },
-    { icon: Ruler, label: "Measure", detail: "Capture the available space, fit preference, and obstacles." },
-    { icon: ShieldCheck, label: "Confirm", detail: "Review the exact outside size, printer limits, and design intent." },
-    { icon: Printer, label: "Print", detail: "Create the file, inspect the slice in Bambu Studio, then send it." },
+  const steps = [
+    ["Measure", "Capture the space and what needs to fit."],
+    ["Design", "Choose a shape and confirm the clearances."],
+    ["Slice", "Review the plate, material, and time in Bambu Studio."],
+    ["Print", "Start the job from Studio when the printer is ready."],
   ];
-  return (
-    <>
-      <PageHeader
-        eyebrow="How PrintPath works"
-        title="From a rough idea to a confident print."
-        description="One repeatable path keeps measurements, design decisions, and the final P1S handoff understandable."
-        action={<button className="primary-button page-action" onClick={props.onNewProject}><Plus size={17} /> Start a design</button>}
-      />
-
-      <section className="page-card process-journey">
-        <div className="process-journey-heading"><span className="page-eyebrow">The core loop</span><h2>Four clear stops, with a human check before printing.</h2></div>
-        <div className="process-step-grid">
-          {processSteps.map((step, index) => {
-            const Icon = step.icon;
-            return <div className="process-step" key={step.label}><span><Icon size={19} /></span><em>0{index + 1}</em><strong>{step.label}</strong><p>{step.detail}</p>{index < processSteps.length - 1 && <i><ChevronRight size={16} /></i>}</div>;
-          })}
-        </div>
-      </section>
-
-      <div className="process-detail-grid">
-        <section className="page-card process-detail-card handoff-card">
-          <div className="process-card-heading"><span><Printer size={20} /></span><div><small>PRINT ON YOUR P1S</small><h2>Bambu Studio stays as the final checkpoint.</h2></div></div>
-          <p>PrintPath creates the supported STL locally and opens it on this computer. Your Bambu login remains inside Bambu Studio, where you inspect the sliced plate and press Print.</p>
-          <div className={`process-connection ${props.bridgeStatus}`}>
-            {connected ? <Wifi size={17} /> : <WifiOff size={17} />}
-            <span><strong>{props.bridgePaired ? "Ready on this computer" : connected ? "Helper found · pairing needed" : "Local helper not connected"}</strong><small>{props.bambuStudioDetected ? "Bambu Studio detected" : "Bambu Studio can be installed or opened separately"}</small></span>
-          </div>
-          {!props.bridgePaired && <div className="process-pairing"><input value={props.pairingCode} onChange={(event) => props.onPairingCodeChange(event.target.value.toUpperCase())} placeholder="PP-XXXX-XXXX-XXXX" aria-label="PrintPath Bridge pairing code" /><button className="secondary-button" onClick={props.onCheckBridge}>{connected ? "Pair" : "Check"}</button></div>}
-          <div className="process-actions"><a className="secondary-button" href="/downloads/printpath-bridge-windows.zip" download><Download size={16} /> Get local helper</a><button className="text-link" onClick={props.onOpenProject}>Open active design <ArrowRight size={15} /></button></div>
-        </section>
-
-        <section className="page-card process-detail-card memory-card">
-          <div className="process-card-heading"><span><HardDrive size={20} /></span><div><small>PROJECT MEMORY</small><h2>Your design history is saved automatically.</h2></div></div>
-          <p>Drafts, approved versions, and completed designs stay in this browser today. A single shared sync layer can be added later without changing how you make things.</p>
-          <div className="process-memory-facts"><span><strong>{Math.max(1, props.projectCount)}</strong><small>saved projects</small></span><span><strong>{props.versionCount}</strong><small>design checkpoints</small></span><span><strong>{props.projectCompleted ? "Completed" : props.projectApproved ? "Approved" : "Draft"}</strong><small>active design</small></span></div>
-          <div className="process-note"><ShieldCheck size={16} /><span><strong>No Bambu credentials stored</strong><small>Account access and printing remain outside the website.</small></span></div>
-        </section>
+  return <>
+    <header className="folio-simple-heading"><p className="folio-label">Behind the work</p><h1>From idea to print.</h1></header>
+    <ol className="folio-process">{steps.map(([title, caption]) => <li key={title}><h2>{title}</h2><p>{caption}</p></li>)}</ol>
+    <a className="folio-solid-button" href="#make">Start a design <ArrowRight size={17} aria-hidden="true" /></a>
+    <details className="folio-disclosure">
+      <summary>Local Bambu Studio handoff <ChevronRight size={16} aria-hidden="true" /></summary>
+      <p>Download the helper to open supported files directly in Bambu Studio. PrintPath never starts a print automatically.</p>
+      <div className={`process-connection ${props.bridgeStatus}`}>
+        {connected ? <Wifi size={17} /> : <WifiOff size={17} />}
+        <span><strong>{props.bridgePaired ? "Ready on this computer" : connected ? "Helper found · pairing needed" : "Local helper not connected"}</strong><small>{props.bambuStudioDetected ? "Bambu Studio detected" : "Open or install Bambu Studio separately"}</small></span>
       </div>
-
-      <section className="page-card process-guardrails">
-        <div><span><Box size={18} /></span><strong>Fit first</strong><p>Every supported design shows finished outside dimensions and clearances.</p></div>
-        <div><span><Layers3 size={18} /></span><strong>Plate aware</strong><p>The P1S build volume, nozzle, plate, and multi-part plan stay visible.</p></div>
-        <div><span><Check size={18} /></span><strong>Review before print</strong><p>No automatic printing: Bambu Studio remains the final safety boundary.</p></div>
-      </section>
-    </>
-  );
+      {!props.bridgePaired && <div className="process-pairing"><input value={props.pairingCode} onChange={(event) => props.onPairingCodeChange(event.target.value.toUpperCase())} placeholder="PP-XXXX-XXXX-XXXX" aria-label="PrintPath Bridge pairing code" /><button className="secondary-button" onClick={props.onCheckBridge}>{connected ? "Pair" : "Check"}</button></div>}
+      <div className="process-actions"><a className="secondary-button" href="/downloads/printpath-bridge-windows.zip" download><Download size={16} /> Get local helper</a><button className="text-link" onClick={props.onOpenProject}>Open active design <ArrowRight size={15} /></button></div>
+    </details>
+    <details className="folio-disclosure"><summary>Where designs are saved <ChevronRight size={16} aria-hidden="true" /></summary><p>Drafts and checkpoints are saved in this browser. PrintPath does not store your Bambu account credentials.</p></details>
+  </>;
 }
 
 function SettingsPage(props: DashboardProps) {
@@ -1188,12 +1137,13 @@ function BridgePage(props: DashboardProps) {
 
 export default function Dashboard(props: DashboardProps) {
   return (
-    <main className="workspace page-workspace">
-      {props.page === "overview" && <OverviewPage {...props} />}
-      {props.page === "projects" && <ProjectsPage {...props} />}
+    <main className="workspace page-workspace" id="main-content" tabIndex={-1}>
+      {props.page === "overview" && <PortfolioHome featured={featuredProjects} />}
+      {props.page === "projects" && <ProjectsPage key={props.routeProject || "gallery"} {...props} />}
       {props.page === "library" && <LibraryPage {...props} />}
       {props.page === "process" && <ProcessPage {...props} />}
       {props.page === "settings" && <SettingsPage {...props} />}
+      {props.page === "make" && <DesignPage {...props} />}
     </main>
   );
 }

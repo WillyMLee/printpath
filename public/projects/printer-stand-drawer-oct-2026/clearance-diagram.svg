@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 790" role="img" aria-labelledby="title desc">
+<title id="title">Printer stand drawer — top-view clearance study</title>
+<desc id="desc">210 by 500 millimetre outer bay. 155 by 370 millimetre candidate drawer. Rear 90 millimetres excluded, plus 25 millimetres clearance. 180 millimetres nominal inside width includes a 5 millimetre total mounting reserve. Supports require measurement.</desc>
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#c88457" stroke-width="2"/></pattern></defs>
+<rect width="920" height="790" rx="24" fill="#f5f7f3"/>
+<g font-family="Arial, sans-serif" fill="#203932">
+<text x="40" y="42" font-size="15" letter-spacing="2">PRINTER STAND · OCT 2026</text>
+<text x="40" y="80" font-size="30" font-weight="700">A shorter drawer. A clear cord zone.</text>
+<text x="40" y="111" font-size="17" fill="#566d66">Layout study only · not print-approved or load-rated</text>
+<g transform="translate(82 162)">
+<rect width="252" height="600" fill="#e6ebe7" stroke="#769288" stroke-width="2"/>
+<rect x="18" y="18" width="216" height="564" fill="#fff"/>
+<rect y="492" width="252" height="108" fill="#f6dfcb"/>
+<rect y="492" width="252" height="108" fill="url(#hatch)"/>
+<rect x="21.0" y="18" width="12" height="444" fill="#a4c8bc"/>
+<rect x="219.0" y="18" width="12" height="444" fill="#a4c8bc"/>
+<rect x="33.0" y="18" width="186" height="444" rx="5" fill="#444e4b" stroke="#203932" stroke-width="2"/>
+<path d="M33.0 240H219.0" stroke="#b6c6c0" stroke-dasharray="6 5"/>
+<text x="126.0" y="185" text-anchor="middle" font-size="20" fill="white" font-weight="700">155 × 370 mm</text>
+<text x="126.0" y="216" text-anchor="middle" font-size="17" fill="#dce6e2">drawer body</text>
+<text x="126.0" y="320" text-anchor="middle" font-size="16" fill="#dce6e2">two connected halves</text>
+<rect x="33.0" y="462" width="186" height="30" fill="#d8ecdf"/>
+<path d="M0 -14H252M0 -20V-8M252 -20V-8" stroke="#456459"/>
+<text x="126" y="-23" text-anchor="middle" font-size="17">210 mm outside width</text>
+<text transform="translate(-27 300) rotate(-90)" text-anchor="middle" font-size="17">500 mm outside depth</text>
+<text x="129" y="552" text-anchor="middle" font-size="19" font-weight="700">90 mm keep-out</text>
+<text x="129" y="577" text-anchor="middle" font-size="16">rear / outlet cord</text>
+<text x="129" y="42" text-anchor="middle" font-size="16" fill="white">FRONT · pull out ↑</text>
+</g>
+<g transform="translate(384 184)">
+<text font-size="23" font-weight="700">Width budget</text>
+<text y="34" font-size="18">210 − 30 mm posts = 180 mm nominal</text>
+<text y="63" font-size="18">155 mm body + 10 mm each side</text>
+<text y="94" font-size="18">+ 5 mm total bracket / fit reserve</text>
+<text y="121" font-size="16" fill="#566d66">Outer metal panel does not reduce this budget.</text>
+<text y="183" font-size="23" font-weight="700">Rear clearance</text>
+<text y="217" font-size="18">Drawer ends at 385 mm from front.</text>
+<text y="246" font-size="18">Cord zone begins at 410 mm.</text>
+<text y="280" font-size="21" fill="#34795e" font-weight="700">25 mm buffer before the cord zone</text>
+<text y="339" font-size="23" font-weight="700">150 mm tall bay</text>
+<text y="373" font-size="18">110 mm body · 18 mm below · 22 mm above</text>
+<text y="425" font-size="23" font-weight="700">10 lb / 4.5 kg contents target</text>
+<text y="459" font-size="18">Plus the drawer’s own weight.</text>
+<text y="489" font-size="18">Load-bearing frame support still unconfirmed.</text>
+<text y="536" font-size="16" fill="#566d66">Proposed travel: 160 mm, with a positive stop.</text>
+<text y="562" font-size="16" fill="#566d66">Hardware and complete motion checks remain.</text>
+</g></g></svg>

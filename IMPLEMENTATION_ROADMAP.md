@@ -1,6 +1,157 @@
 # PrintPath Implementation Roadmap
 
-Last updated: 2026-08-24
+Last updated: 2026-10-11
+
+## 2026-10-11 — Hardware correction: screws only up to 16 mm
+
+- Supersedes the M3 × 30 availability confirmation below. Keep old files as history; mark shelf V10 and panel row V7 on hold for the current kit.
+- Prepare shelf V11 with recessed crossbolts and higher captive deck nuts for M3 × 16; retain 708 × 209 footprint, 25 mm rim and 55 mm top height above the bars. No change to nominal seating/span or load status.
+- Prepare panel row V8 with 12 mm connector grip for M3 × 16. Retain the three-column grid, both seams and upward continuation. V7/V8 joints must not be mixed.
+- User subsequently confirmed M3 × 16 socket-head screws and ordinary M3 nuts; total quantity and actual fit remain to check. No washers or countersunk heads included in the design stack. 26 pairs for shelf plus 4 for this panel bottom row.
+- Fresh artifact validation and slicing tracked in [SHORT_HARDWARE_REVIEW.md](SHORT_HARDWARE_REVIEW.md). No printer dispatch, deployment, structural load rating or release of the full panel covers is implied.
+- V11/V8 artifacts generated and all ten native plates verified: shelf 53 h 16 min / 1558.09 g; panel bottom row 15 h 40 min / 371.83 g. Ten revision tests and 17 historical/regression tests passed. Physical fit, hardware count and shelf load capacity remain unverified.
+
+## 2026-10-11 — Shelf V10 mechanical print preparation; panel row continuation fixed
+
+- User elects to skip shelf load testing. Recorded that choice without claiming a passed test or a 30–40 lb printed capacity. User confirms M3 × 30 mm screws and M3 nuts are available; total quantities remain to count.
+- Shelf V10 separates three floors from two U-rims/two middle rails, resolving the integral-rim printing problem while preserving 25 mm basket depth and 55 mm rim-top height above bar crowns. Seven supports gain fourteen guided adjustable under-bar caps and six captive-nut deck anchor points. Rear seating slots accommodate the original strip's reported +1–2 mm span shortfall (196–197 mm candidate centers); physical fit is not claimed.
+- Shelf source plan: 28 printed pieces on eight P1S/PLA plates; 26 M3 × 30 screw/nut pairs. Bolts, nut pockets, adjustment, assembled clearances, print orientations and plate keep-outs have targeted tests. Old shelf meshes remain preserved.
+- Confirmed the panel defect: V6's connecting tile had left receivers only and could not connect a third tile. V7 adds right tongues, a mirrored right-edge tile, and upward continuation tongues to all three bottom tiles. Both horizontal seams and the future vertical interface are now digitally checked. Visible row stays 506 × 199.7 mm within the lower 506 × 400 mm cover plan.
+- Panel source plan: three bottom-row tiles on two plates, four M3 × 30 screw/nut pairs. The full upper row/middle-bar hooks and shared-rail boundary with the 380 mm upper cover are still not released. Do not reuse V6's slice estimate or assume the old pair is a production center tile.
+- Native Bambu Studio CLI slicing/verification is tracked per plate in the new project folders. Existing unsaved GUI work was preserved; no print dispatch or website deployment. Final estimates and success status must come from the new slice receipts, not this design checklist.
+- Completed native slicing: shelf eight plates **53 h 15 min / 1,559.71 g PLA**, corrected panel bottom row two plates **16 h 50 min / 408.07 g PLA**. All ten native packages match source geometry/orientation/placement/profile within float-storage precision, have valid G-code checksums, and report no CLI warnings/out-of-bounds objects. Estimates are not guarantees. Physical fit/load capacity remain unverified; no job sent.
+
+## 2026-10-11 — V9 deeper basket; confirmed 25–30 mm rim inside 55 mm height
+
+- User clarified the intended rim is 25–30 mm, not 2–3 mm, while the overall above-bar height remains 55 mm. Selected 25 mm: floor 30 mm above bar crowns, 4 mm skin and support tops 26 mm above crowns. Floor and supports are 20 mm lower than V8.
+- Preserved 708 × 209 mm candidate footprint, three sections, seven support positions, 16.4 mm seats and unconfirmed 196 mm span. Perimeter-only walls; no internal raised dividers. The seams are not watertight.
+- Redesigned the shorter beams with continuous webs instead of applying the taller version's fixed-size openings. No load-capacity claim follows from this geometry change.
+- Added V9 actual-CAD assembly, cutaway and height-section previews, separate study meshes and targeted tests. Preserved V7/V8 mesh history. The 30 mm-rim alternative is exercised in CAD tests, not selected/exported.
+- Integral-rim print orientation, under-bar retainers, deck locks, physical span fit and PLA load testing remain unresolved. No production print release, slicer estimates, dispatch or live-site deployment.
+
+## 2026-10-11 — V8 shallow basket rim; shorter supports
+
+- User requested a 5 mm lip and slightly shorter beams. Allocated the original 55 mm above-bar envelope as 46 mm support rise + 4 mm deck + 5 mm rim, keeping the rim top at 55 mm and lowering the floor to 50 mm. This interpretation avoids an unrequested increase in total height.
+- Added an outside-only 2.8 mm-thick rim; no internal seam dividers. Retained 708 mm width, three deck sections, seven support locations and candidate bar fit. Original small seam gaps remain; not watertight.
+- Generated separate V8 study geometry and actual-mesh assembled/cutaway/height previews while preserving V7. Shorter beam depth is not claimed to retain or establish a 40 lb printed rating.
+- Flagged the integral rim's print-orientation consequence: old face-down placement would suspend the floor 5 mm above the bed. No old-profile reuse or unsupported bridging approval; support/orientation versus a separate lip remains to resolve before slicing.
+- No new print dispatch, load approval or website deployment. Positive retention and physical testing remain pending.
+
+## 2026-10-11 — Shelf assembled/cutaway views and original span feedback
+
+- User clarifies the tested strip was the original long V3 piece, reported very close but 1–2 mm short. Recorded original 195 mm centers / 208 mm length and separated this from the untested 196/197 pair and local five-notch seat feedback. No new physical fit or precise span was inferred.
+- Added fully seated assembly, same-height cutaway and side-height explanation from V7 geometry. The former exploded illustration lifted the deck 85 mm for viewing only; the actual supports are concealed by the fascia.
+- Height explanation: 51 mm above bar crowns to deck underside + 4 mm skin = requested 55 mm. Overall support-part height is 59.2 mm including the profiled region below the crown. No added stack height or design-height reduction.
+- Preview-only update; study STLs unchanged, retention/load gates remain, and nothing sliced, dispatched or deployed.
+
+## 2026-10-11 — Printed-support shelf V7; no added metal
+
+- User states existing frame can carry 40 lb and declines additional metal beams. Recorded as a user-supplied capacity input, not independent certification. User confirms only PLA is available; current prototype material is PLA.
+- Modeled an all-printed geometry study: seven short front-to-back supports under ends/seams/panel centers and three removable ribbed deck sections with full-height black fascia. Candidate width 708 mm, finished top 55 mm above bar crowns, maximum deck support-center gap 118.1 mm. Geometry dimensions are not a strength or creep rating.
+- Supports reuse the 16.4 mm seat family. The 196 mm center spacing remains a placeholder pending the already-prepared 196/197 mm trial; no large print based on that assumption.
+- Added true-geometry support/exploded previews, study-only STL history and assembly/clearance checks. Finished under-bar retainers, deck fasteners and anti-racking behavior are not modeled/validated yet. Next full-height prototype is one support plus representative deck/retainer after span and hardware details.
+- Superseded the hybrid proposal without deleting its history. No new 3MF, slice, load approval, printer dispatch or deployment; previous printer-side-panel hold unchanged.
+
+## 2026-10-11 — Shelf width confirmed; 30–40 lb payload requires structural review
+
+- User confirms 740 mm outside / 710 mm inside and access under both round bars for fasteners. The 708 mm candidate deck leaves nominal 1 mm each end; screws/welds/full-height fit remain to check.
+- Recorded estimated 30–40 lb wet plant payload (up to about 18.1 kg), with shelf/support self-weight additional. This is a design input, not the stand's capacity or a measured load.
+- User suggests supports first, with the deck latching/sliding onto them. Recommended evaluating concealed metal reinforcement and a supported load-spreading deck, with printed black finish/locators and mechanical retention from below. Hybrid construction remains proposed, not selected; no hardware purchase or new structural CAD.
+- Updated the current plan to hold full-shell printing. Printed beams alone do not establish long-term strength, and extra crossmembers on existing round bars do not establish bar/joint/stand capacity. Need upper-rack support/rating and stability review, plus final load-path design.
+- Previous shell geometry and sample files preserved as appearance/fit studies. No printer dispatch, slice, new capacity claim or website deployment.
+
+## 2026-10-10 — Shelf design consolidated; matched-span pair prepared (local)
+
+- Added a single current print plan to the V5 height-study folder: three black hollow sections, full-height side faces, finished top 55 mm above bar crowns. Preserved the 740 mm user measurement; 708 mm candidate inside width and 196 mm layout spacing remain unconfirmed.
+- Recorded the distinction between bearing fit and retention: five-notch / 16.4 mm seats without pressing; four-notch / 16.2 mm needs pressure. Next-test choice is 16.4 mm, not a claim of final user approval or load capacity.
+- Prepared two matched-seat V6 long gauges with 196/197 mm centers, 209/210 mm overall lengths, and one/two identifying notches at the middle edge. These test the reported 1–2 mm shortfall without changing seat diameter between candidates. Source STL/3MF only; no new slice estimate or dispatch.
+- Full shelf release remains gated on inside width, both-bar span, wet plant weight/stand capacity, finished mechanical seams, separate positive retention and physical testing. Main shell geometry unchanged; no website deployment, and printer-side-panel hold remains in place.
+
+## 2026-10-10 — Panel recheck and direct-seat shelf fit tests (local)
+
+- User explicitly asks not to start the panel print. Recorded the hold; native saved panel geometry/profile/hash and nominal fit checks re-run. No dispatch. Found unsaved state in the existing Studio session and preserved it by preparing the shelf in a separate window.
+- Shelf V2 uses the confirmed 210 mm outside-to-outside bar span and nominal 15 mm diameter to derive 195 mm centers. Full shelf width of 708 mm remains an assumption pending the clear inside width at bar height; wet plant load, stand rating, retention and final joints remain unknown.
+- Generated V3 fit gauges only: a 24 × 208 × 11 mm ribbed two-seat strip and three notched samples with 15.2 / 15.6 / 16.0 mm recesses. All rest directly on round bars; no riser legs or forced snap engagement. No load approval.
+- Checked connected closed geometry, winding, nominal seated bar clearance including a bounded 0.005 mm faceting correction, lift-off path, wrong-spacing negative control, face-down printability and plate margins. Fixed a source 3MF relationship-type packaging error found during actual Studio import and added a regression check before the successful reload.
+- Sliced four PLA parts on one P1S/0.4/Textured PEI plate with no supports: **1 h 31 min / 40.52 g** (Studio estimate), 0.20 mm / four walls / 20% gyroid / 3 mm brim. Native ready file, receipt, actual-CAD visual and step-by-step test guide are in `public/projects/printer-stand-plant-shelf-v3-fit-test-oct-2026/`.
+- Nothing sent to printer, no live-site publication. Older panel/shelf files and original Studio sessions preserved. Next physical evidence: sample fit on both bars, span trial left/middle/right, clear width, wet plant weight; remove gauges after testing and do not load them above equipment.
+
+## 2026-10-10 — Full-size V6 edge + connecting tile test (local)
+
+- User explicitly approved **506 mm outer width** for front-push clips over the measured 500 mm frame. Original measured zones remain 500 × 380 mm and 500 × 400 mm.
+- Generated two actual-size lower-cover test faces, each 168.267 × 199.7 mm. Three columns/two rows with 0.6 mm seams total 506 × 400 mm; the test pair is 337.133 × 199.7 mm. No silent change to the 400 mm lower reference height.
+- Integral, rear-opening pole snaps replace V4's offset receiver; their tapered arms and curved roots are printed upright so the clip profile lies within layers. Three pads reference only the vertical post; the horizontal rail's front offset is not a required input for this test.
+- Follow-up: user confirms the horizontal bar and vertical post front faces are flush. Recorded as qualitative user-confirmed alignment; no V6 geometry/profile change or re-slice is needed for this clarification. Physical mounting remains unverified.
+- Two rear tongue/receiver joints have M3 × 30 crossbolts and nuts. Two bearing feet rest on the nominal 15 mm bottom bar for self-weight testing. The middle-bar hooks needed for the complete lower cover are still pending.
+- A nominal frame-collision test caught rear ribs touching the bottom bar; corrected the lower 15 mm rib depth before slicing. Increased nut-corner clearance before the final slice. Tests cover sizing, closed connected meshes, settled frame clearance, connector sweep, positive bolt retention and bed margin.
+- Prepared and sliced a one-plate, two-part PLA project in Bambu Studio with supports and an 8 mm brim: **9 h 30 min / 230.78 g** (slicer estimate). Final native geometry, placement, profile and receipt hash verified; nine V6 tests and seven V4 regression tests pass. Final native receipt and handoff guide are in `public/projects/printer-stand-wire-panels-v6-two-tile-test-oct-2026/`. No print dispatch or live-site deployment.
+- Preserved V1–V5. Physical latch fit, seam flushness, removal access and lower-bar seating must be tested before production tiles. Upper cover and shared-middle-rail boundary remain unreleased to prevent overlapping full-height skins.
+
+## 2026-10-10 — Mounted panel flatness feedback and V5 study (local)
+
+- User confirms the V4 sample is flat loose but tilts/bends when mounted. Latest clarification: not appreciable play, but a natural seated angle at the latch/pole. A/B grip choice and retainer use remain unresolved; do not mark the fit accepted.
+- Explained that the 60 × 50 mm panel was deliberately a coupon. Proposed a larger approximately 166 × 185 mm corner study for more representative alignment, without approving the 506 mm full-face width.
+- Reviewed the source: V4 already connects from the clip back, but a narrow offset neck and receiver clearances may permit tilt. These are hypotheses, not a photo-proven failure mechanism.
+- Preserved the initial separate-snap V5 concept, then superseded it with **V5B integral edge tiles** at the user's request. The clips open toward the stand interior so the tile can approach from outside; this changes the old clip architecture instead of simply fusing it to the face.
+- V5B shows a ribbed panel with integral clips, three frame-contact pads and a 12-tile full-face mockup. Center tiles use proposed hidden alignment keys/rear locks; lower-cover hooks remain a separate load-support requirement. Frame steps, bolt heads, snap preload, PLA print orientation, release access and full-assembly installation need checking before printable CAD.
+- Saved a labeled concept render and review notes. No revised printable file, Studio change, print dispatch or website deployment; existing artifacts preserved.
+
+## 2026-10-10 — Refined original snap + panel-edge fit test (local)
+
+- User accepted the continuous-face assembly direction, prefers the original snap family, and confirmed the original coupons used PLA and no full tiles are printed yet.
+- Generated A/B latches with 15.0/14.8 mm nominal channels, softened stepped lead-ins, and a 60 × 50 × 2 mm panel sample at the 5 mm face offset. No screw is required to grip the pole.
+- Moved the new receiver center inward to clear the clip wall; added a closed upper stop and one removable M3 crossbolt to prevent lift-off. This receiver is deliberately not a V1 drop-in. Geometry checks cover connected closed meshes, relative assembly sweep and clearances; physical fit remains to test.
+- Original C-clips extend past the outer post edge: the sample conceals this with a 3 mm lip. A two-sided full face would be 506 mm wide; that expansion requires user clearance approval before full-panel CAD.
+- Saved and actually sliced the native PLA plate in Bambu Studio: three pieces, one plate, **45:52 / 19.92 g**, P1S/0.4/Textured PEI, 0.20 mm, five walls and 100% rectilinear. Left it open; no print sent. Source PETG package remains unsliced.
+- Added exact-mesh test render, print/assembly guide, slice receipt and focused tests. The original coupons, V1 panels, V2 clamp projects and V3 assembly study remain preserved. Hooks and full covers are not yet approved; no live-site deployment.
+
+## 2026-10-10 — Full wire-panel V3 appearance study (local)
+
+- User finds the V2 clamp bulky; this is appearance feedback, not a confirmed V2 physical test. Preserved all original coupon, panel and clamp print files.
+- Mocked up both stacked panel sections with a single front plane, 5 mm ahead of the nominal metal frame: 2 mm black skin with hidden ribs and inward-facing hardware. Explicitly described this as a slim overlay, not truly flush-to-metal.
+- Proposed three lower-panel hooks on the middle crossbar, two upper-panel bearing feet on that bar, rear-adjustable side grips without external bolt ears, and positively fastened rear splices. No top hook beside the worktop.
+- Added front/rear assembly views, a middle-bar mounting closeup and scaled section, tile map, design notes and nominal layout checks. Accent hardware colors are explanatory; the finished intent is all black.
+- Identified the shared-rail interpretation: two outside heights of 380/400 mm containing the same 15 mm rail yield a 765 mm stack. New 3 × 2 skins per bay are only a study until this and any already-printed tiles are checked.
+- Rear tool access, exact rounded-tube profile, positive mount connection, installation sweep and structural retention remain unverified. No revised STL, plate/time promise, print dispatch or live-site deployment in this step.
+
+## 2026-10-10 — Adjustable frame clamp, first print prepared (local)
+
+- Generated a separate V2 grip trial: two identical jaws on one plate, external M4 screws/nuts/washers, no guessed captive pockets or printed threads. Designed around nominal 15 mm poles with a visible closure gap.
+- Required test hardware: two M4 × 20 mm flat-under-head screws, two matching nuts, four approximately 0.8 mm thick flat washers. Exact inventory remains to check even though M2–M5 screws are available.
+- Opened a second Bambu Studio instance to preserve the existing unsaved coupon. Saved native P1S/0.4/Textured PEI projects with five walls, 0.20 mm layers and 100% rectilinear infill; corrected defaults that the initial generated package failed to retain.
+- Verified actual Studio slices: PLA **30:12 / 13.61 g**; PETG **34:03 / 13.52 g**. The loaded slots reported PLA, so the separate PLA fit-test copy is left open. No print was sent.
+- Added actual-mesh assembly/orientation renders, a short print/assembly guide, machine-readable slice observations, and focused mesh/profile tests. Original STL/3MF files remain unchanged.
+- Still required: physical grip/access test, positively retained panel interface, middle-bar dimensions/access for reinforced hooks, and full seam-retention review. The full lower panel is not approved. These files are local, not published.
+
+## 2026-10-10 — Wire-panel physical fit feedback and lower-panel hooks
+
+- User confirmed all three original latch-coupon fits were slightly loose. The bottom support is a structural pole; direction of play remains unknown. Fit is not production-approved.
+- Identified the hook target as the rounded-rectangle middle crossbar separating the two panels. Proposed two upper hooks for the 500 × 400 mm lower panel, reinforced rib connections and positively retained seams.
+- Prefer replaceable screw-adjustable side clamps. The user confirmed Kadrick M2/M3/M4/M5 screws are available; M4 is the provisional design choice, with available lengths, head style and matching nuts still to confirm. Clamps remove play; the upper hooks carry the panel weight.
+- Audited the existing latch tongue/receiver: the receiver is open-ended without an axial lock. Preserve its nominal interface where possible, but do not reuse it unmodified as a hanging-load attachment.
+- Kept the 380 mm upper panel separate because its worktop-side access differs. No hook geometry or new STL has been generated from assumed rail dimensions.
+- Preserved baseline STLs/3MF, flagged the original plate guide as excluding the hook revision, and removed instructions that could casually overwrite the printed baseline.
+- Next: confirm hardware, actual crossbar dimensions and hook access, then prototype one adjustable clamp and one reinforced hook interface. Check which tiles are already printed and the full seam-retention path before revising the plate plan. Notes are local, not deployed.
+
+## 2026-10-10 — Plant shelf V2, direct round-bar seats (local)
+
+- Replaced the active raised-support direction with recessed underside saddles that rest directly on both photographed round bars. No riser legs; nominal top is about 3.2 mm above the bar crowns.
+- User clarified 210 mm outside-to-outside over the bars. With two nominal 15 mm diameters, the layout uses 195 mm center spacing.
+- Generated a new ribbed closed-mesh prototype and seat samples, actual-mesh installed/underside renders, and a dimensioned section. These are not sliced or print-approved.
+- Reduced the provisional lower shelf width to 708 mm only under the explicit assumption that 740 mm includes two 15 mm end members. Clear width at bar level, wet plant load, stand capacity and retention remain gates.
+- Preserved V1 preview and files, added selectable history, and retired its active plate/time estimates. No new top-level project is counted for V2.
+- This is a local revision, not a production deployment. Neither the drawer print nor the active wire-panel print was operated.
+
+## 2026-10-10 — Printer stand drawer, photo-informed draft (local)
+
+- Added a separate Tool Drawer project without changing the wire-panel print or plant-shelf work.
+- Saved the 210 × 500 × 150 mm bay, confirmed rear 90 mm cord zone, outside-left panel location, and 10 lb contents target separately from assumptions.
+- Kept the candidate body at 155 × 370 × 110 mm: 25 mm rear buffer and a 5 mm total mounting contingency within the nominal 180 mm clear width.
+- Added closed/open/support renders, a top-view clearance diagram, and design notes. The user's room photo is not copied into public assets.
+- Planned four removable black side-cover tiles, an open rear, reinforced two-half drawer, positive stops, and independent weight-bearing supports. The photograph does not establish a right-side bearing rail or a load rating.
+- Added selectable views and explicit layout-only status, with no STL/G-code handoff. Plates, grams and time remain pending CAD/slicing.
+- Derived the sidebar showcase count from the concept list plus the five existing parent projects; saved design versions do not increase it.
+- Remaining: measure actual mounting tubes and minimum clear width, establish load support on both sides and rear access, check spool/cord clearance, then design and test coupons, joints, rails and stops. This draft has not been deployed.
 
 ## 2026-08-24 — Vase estimate + Cozy Harvest phone stand
 
@@ -84,6 +235,7 @@ This is the living implementation record for PrintPath. Update it whenever a fea
 | Board-game and apartment concepts | Token upgrade studio, five-plate magnetic 3D island scaffold, official-CAD Steam Controller dock, and four-part quiet utility kit | Outlined |
 | Draft geometry renders | Product-style mesh previews for Tidepool Buddy, Capiz Cove, Cozy Harvest, and the Evergarden bouquet, with clearly labeled pre-CAD plate, time, and material ranges | Shipped |
 | Printer-stand wire panels | Two exact-size 5 × 2 modular covers, ten P1S tile plates, hidden rear seam keys, replaceable side latches, and a three-fit 15 mm frame coupon | Prototype CAD ready |
+| Printer-stand plant shelf | Three 245.6 × 208 mm rib-backed topper modules, four hidden seam keys, a 15 mm round-rail coupon, and a gated six-plate support plan | Prototype CAD ready |
 
 ## Next implementation candidates
 
@@ -139,6 +291,20 @@ This is the living implementation record for PrintPath. Update it whenever a fea
 
 ## Decision log
 
+- **2026-10-11 — catcher mount clarified:** User selected a push-in tension fit into the chute mouth; stop offering magnets or screw mounting. V2 brief proposes a shallow collar with tapered flexible side tabs, an insertion stop and accessible release; lower-rim bearing depends on actual stationary lip geometry. Require mouth/rim dimensions, safe insertion depth and exact outlet clearance before a small collar test. Body dimensions remain provisional, older concept retained, no catcher print released; shelf/panel files unchanged.
+
+- **2026-10-11 — smaller first-fit plates and compact catcher:** Stage one unchanged V11 shelf support plus two retainers (~3h17 / 83 g PLA), and a 506 × 37 mm V8 three-section panel strip (~2h58 / 64 g PLA). The panel crop preserves both seams and one post clip per end, but requires hand support and does not qualify full-height retention. Both use M3 × 16 hardware. Add an original low-drop P1S purge-catcher body concept with an upward backstop; exact chute-to-outlet/plug gap, rear projection and screw-free mounting choice are required before print release. Preserve all older revisions. Local staging only; no print dispatch or website deployment. See `PRINT_QUEUE.md`.
+
+- **2026-10-10 — seating versus retention clarification:** User says four notches / 16.2 mm contacts fully when pressed; five notches / 16.4 mm does so without pressing. Recommend 16.4 mm for the next bearing-seat/span trial and separate anti-slide/anti-lift retention, rather than depend on interference. This is an assistant recommendation, not final user approval. Both-bar coverage and movement direction remain unknown. V5 geometry already uses the 16.4 mm placeholder and was not regenerated. No new print sent.
+
+- **2026-10-10 — seat pair physical feedback:** User prefers four notches / 16.2 mm, described as a bit tight; five notches / 16.4 mm matches the pole shape but glides too much. Record 16.2 mm as preferred next-trial candidate, not final approval. Clarify full unforced seating, both-bar coverage and sliding versus rocking before locking span-trial geometry. Keep retention separate from interference fit. Existing V5 layout mesh remains unchanged; no new print sent.
+
+- **2026-10-10 — two-seat print and shelf height correction:** Reduced V4 to unchanged four-notch 16.2 mm and five-notch 16.4 mm samples; native Studio estimate 22m3s / 6.37 g PLA, one plate. User confirmed bed/material readiness; job `Shelf Seat Pair - Oct 2026` sent once and acknowledged by the P1S in bed-heating preparation. Receipt lives in the V4 `two-sample-test` folder. User clarified finished shelf top must be 55 mm above round-bar crowns (approximately 70 mm above bottoms), not the V2 low-deck height. V5 now models a hollow, full-height side-walled platform study; width, seat choice, span, connectors, retention and wet-load approval remain pending. No full shelf or panel print dispatched; no website deployment.
+
+- **2026-10-10 — shelf fit feedback:** User confirmed V3 gauges were PLA at 100%. Three-notch 16.0 mm seat was closest but still tight; 15.2/15.6 mm were much too tight. Front-to-back span strip seems 1–2 mm short, not the full 740 mm shelf width. V4 adds an unchanged 16.0 mm control and 16.2/16.4/16.6 mm local seat coupons. Keep span selection separate because the V3 strip used tight 15.6 mm seats: after a seat passes, compare 195/196/197 mm centers using that diameter. V4 is an unsliced source plate; no print dispatched, full shelf unapproved, prior panel hold unchanged. See `public/projects/printer-stand-plant-shelf-v4-seat-followup-oct-2026/TEST-GUIDE.md`.
+
+- **2026-10-10:** Add Pole Laptop Dock and Monitor Mac mini Cradle as local measurement-gated concepts; see `WORKSTATION_MOUNTS.md`. Laptop targets are MacBook Pro and Lenovo ThinkPad with adjustable padded slots and separate sizing inserts; one-at-a-time use is an unconfirmed assumption. User confirmed the stand's 15 mm rounded-square frame, but actual clamp fit and positive bearing location remain unverified. Use bolted, positively supported mounts, model-specific port/vent clearances and cable service loops. Do not assume VESA screw compatibility or mark either design print-ready before fit and load verification. No live-site change is included in this design pass.
+
 - **2026-08-13:** Keep project data local-first and prepare a single Convex adapter rather than adding D1.
 - **2026-08-13:** Treat the 255 × 40 × 50 mm dimensions as a maximum available envelope.
 - **2026-08-13:** Apply 0.3 mm clearance per horizontal side and 0.6 mm top clearance to the drawer gap tray.
@@ -171,3 +337,4 @@ This is the living implementation record for PrintPath. Update it whenever a fea
 - **2026-08-17:** Group small apartment optimizations into one quiet utility family whose pieces consume no new floor area and share a restrained visual language.
 - **2026-08-26:** Distinguish approved-STL renders from geometry-draft renders; show conservative planning ranges for draft projects and keep Bambu Studio as the source of final print time and filament usage.
 - **2026-10-10:** Cover the 500 × 380 mm and 500 × 400 mm stand openings with thin face-down tiles, hidden rear keys, and replaceable side-only PETG latches; require the 15 mm frame coupon before any full-panel plate.
+- **2026-10-10:** Treat the 740 × 210 mm plant surface as a metal-frame-supported topper, not a free-spanning plastic shelf; split it into three P1S modules and require a round-rail coupon, exact bar offset, wet-load target, and progressive load test before generating the final support pack.
