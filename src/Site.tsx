@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Check, Download, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Pause, Play, RotateCcw } from "lucide-react";
 import { fits, ideas, oldPrintIds, printers, prints, type Idea, type Print, type PrinterId } from "./catalog";
 import { PlateView } from "./PlateView";
 import { ideaNotes, phoneOceanVersions } from "./ideaNotes";
@@ -43,12 +43,10 @@ function FitNote({ print, printer }: { print: Print; printer: PrinterId }) {
 
 const heroPrints = [["pocket-scooter", "Scooter"], ["geometric-planter", "Planter"], ["petal-twist-vase", "Vase"]] as const;
 
-const field = (print: Print) => ({ "--field": print.field }) as CSSProperties;
-
 function PrintCard({ print, printer }: { print: Print; printer: PrinterId }) {
   const [turning, setTurning] = useState(false);
   return (
-    <a className="pp-card" style={field(print)} href={link(print.id)} onPointerEnter={(event) => event.pointerType === "mouse" && setTurning(true)} onPointerLeave={() => setTurning(false)} onFocus={() => setTurning(true)} onBlur={() => setTurning(false)}>
+    <a className="pp-card" href={link(print.id)} onPointerEnter={(event) => event.pointerType === "mouse" && setTurning(true)} onPointerLeave={() => setTurning(false)} onFocus={() => setTurning(true)} onBlur={() => setTurning(false)}>
       <span className="pp-card-art"><PlateView id={print.id} plate={print.plateColor} picture={print.picture} hover={turning} /></span>
       <span className="pp-card-copy">
         <h3>{print.name}</h3>
@@ -64,11 +62,12 @@ function Home() {
   const [printer, setPrinter] = usePrinter();
   const [hero, setHero] = useState(0);
   const [spin, setSpin] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [again, setAgain] = useState(0);
   const heroPrint = prints.find((print) => print.id === heroPrints[hero][0])!;
   return (
     <>
-      <section className="pp-hero" style={field(heroPrint)} aria-labelledby="pp-title">
-        <div className="pp-hero-stage"><PlateView id={heroPrint.id} plate={heroPrint.plateColor} picture={heroPrint.picture} alt={heroPrint.alt} spin={spin} drag key={heroPrint.id} /></div>
+      <section className="pp-hero" aria-labelledby="pp-title">
+        <div className="pp-hero-stage"><PlateView id={heroPrint.id} plate={heroPrint.plateColor} picture={heroPrint.picture} alt={heroPrint.alt} spin={spin} again={again} score drag key={heroPrint.id} /></div>
         <div className="pp-wrap pp-hero-inner">
           <div className="pp-hero-copy pp-rise">
             <h1 id="pp-title">Pick something. Print it.</h1>
@@ -76,7 +75,8 @@ function Home() {
             <a className="pp-button" href="#prints" onClick={(event) => { event.preventDefault(); document.getElementById("prints")?.scrollIntoView(); }}>See the prints</a>
           </div>
           <div className="pp-hero-tools">
-          <button className="pp-round" onClick={() => setSpin(!spin)} aria-label={spin ? "Stop turning" : "Keep turning"}>{spin ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</button>
+          <button className="pp-round" onClick={() => setAgain(again + 1)} aria-label="Build it again"><RotateCcw size={20} aria-hidden="true" /></button>
+          <button className="pp-round fill" onClick={() => setSpin(!spin)} aria-label={spin ? "Stop turning" : "Keep turning"}>{spin ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</button>
           <div className="pp-switch" role="group" aria-label="Show a print" style={{ "--at": hero } as CSSProperties}>
             {heroPrints.map(([id, label], index) => <button key={id} aria-pressed={index === hero} onClick={() => setHero(index)}>{label}</button>)}
           </div>
@@ -108,8 +108,8 @@ function Home() {
 function BuildViewer({ print }: { print: Print }) {
   const [built, setBuilt] = useState(100);
   return (
-    <div className="pp-viewer" style={field(print)}>
-      <div className="pp-print-art"><PlateView id={print.id} plate={print.plateColor} picture={print.picture} alt={print.alt} built={built / 100} drag /></div>
+    <div className="pp-viewer">
+      <div className="pp-print-art"><PlateView id={print.id} plate={print.plateColor} picture={print.picture} alt={print.alt} built={built / 100} score drag /></div>
       <div className="pp-viewer-tools">
         <label htmlFor="pp-built">Build it</label>
         <input id="pp-built" type="range" min={0} max={100} value={built} onChange={(event) => setBuilt(Number(event.target.value))} aria-valuetext={`${built}% built`} style={{ "--fill": `${built}%` } as CSSProperties} />
@@ -155,7 +155,7 @@ function PrintPage({ print }: { print: Print }) {
         </aside>
       </div>
       <div className="pp-extras">
-        <figure className="pp-extra" style={field(print)}><img className="cut" src={print.picture} alt="" loading="lazy" decoding="async" /><figcaption>How it should look</figcaption></figure>
+        <figure className="pp-extra"><img className="cut" src={print.picture} alt="" loading="lazy" decoding="async" /><figcaption>How it should look</figcaption></figure>
         {print.extra?.map((item) => <figure className="pp-extra" key={item.image}><img src={item.image} alt={item.alt} loading="lazy" decoding="async" /><figcaption>{item.text}</figcaption></figure>)}
       </div>
       <details className="pp-more">
