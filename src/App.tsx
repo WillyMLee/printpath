@@ -1302,7 +1302,7 @@ export default function App() {
       <a className="portfolio-skip" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
       <header className="pp-top">
         <div className="pp-wrap pp-top-inner">
-          <a className="pp-logo" href="#home" aria-label="PrintPath home"><svg viewBox="0 0 12 12" width="28" height="28" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h8v4H8v1H7v1H5V5H4V4H2z"/><path fill="#ffd84d" d="M3 1h6v2H3z"/><path fill="#ff8b6d" d="M5 7h2v1H5zM3 8h6v1H3z"/><path fill="#d9512f" d="M2 9h8v2H2z"/><path fill="currentColor" d="M0 11h12v1H0z"/></svg> PrintPath</a>
+          <a className="pp-logo" href="#home" aria-label="PrintPath home"><svg viewBox="0 0 28 28" width="30" height="30" aria-hidden="true"><path fill="#f7b731" d="M9 2h10a2 2 0 0 1 2 2v5H7V4a2 2 0 0 1 2-2z"/><path fill="#f2583a" d="M4 11h20v6H4z"/><path fill="#2c4ccc" d="M4 19h20v3H4z"/><path fill="currentColor" d="M2 24h24v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg> PrintPath</a>
           <nav className="pp-nav" aria-label="Main navigation">
             {siteNav.map(([page, label, href]) => <a key={page} href={href} aria-current={currentPage === page || (currentPage === "projects" && page === (ideas.some((idea) => idea.id === routeProject) ? "ideas" : "overview")) ? "page" : undefined}>{label}</a>)}
           </nav>

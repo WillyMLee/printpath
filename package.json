@@ -20,6 +20,7 @@
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "three": "^0.188.0",
     "vite": "latest"
   },
   "devDependencies": {
@@ -27,6 +28,7 @@
     "@types/node": "^26.2.0",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "^0.188.0",
     "typescript": "latest",
     "wrangler": "^4.123.0"
   }

@@ -1,11 +1,12 @@
-"""Slice the site's own print files into contour outlines for the artwork.
-Run: python3 scripts/make-layers.py   (needs numpy). Writes public/layers/<id>.json"""
-import json, re, struct, sys, zipfile
+"""Turn the site's own print files into light 3D pieces for the page.
+Run: python3 scripts/make-parts.py   (needs numpy trimesh fast-simplification networkx shapely mapbox_earcut).
+Writes public/parts/<id>.json. Pieces are listed in the order they drop onto the plate."""
+import base64, json, re, struct, zipfile
 from pathlib import Path
 import numpy as np
+import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent / "public"
-Q = 0.2  # stored step in mm
 
 def stl(path):
     raw = path.read_bytes(); n = struct.unpack("<I", raw[80:84])[0]
@@ -66,61 +67,48 @@ def scooter(path):
         v, f = P[name]; v = v - [c[0], c[1], base]; add(np.c_[-v[:, 0], 54.05 + v[:, 2], v[:, 1] + 16.3], f, color)
     return out
 
-def loops(v, f, z):
-    _, inv = np.unique(np.round(v, 3), axis=0, return_inverse=True); return inv.reshape(-1)[f]
+def pack(v, f):
+    """Whole numbers in a small box, as base64. Page axes: y is up."""
+    v = np.c_[v[:, 0], v[:, 2], -v[:, 1]]; lo = v.min(0); step = max(float(np.ptp(v, axis=0).max()) / 65535, 1e-6)
+    b = lambda a, t: base64.b64encode(np.asarray(a).astype(t).tobytes()).decode()
+    return {"lo": np.round(lo, 3).tolist(), "step": step, "p": b(np.round((v - lo) / step), "<u2"), "i": b(f.ravel(), "<u2" if len(v) < 65536 else "<u4")}
 
-def rdp(p, eps):
-    if len(p) < 3: return p
-    a, b = p[0], p[-1]; d = b - a; n = np.hypot(*d)
-    dist = np.hypot(*(p - a).T) if n < 1e-9 else np.abs(d[0] * (p[:, 1] - a[1]) - d[1] * (p[:, 0] - a[0])) / n
-    i = int(dist.argmax())
-    return np.vstack([rdp(p[: i + 1], eps)[:-1], rdp(p[i:], eps)]) if dist[i] > eps else np.array([a, b])
+def tidy(v, f, most):
+    m = trimesh.Trimesh(v, f, process=False); m.merge_vertices(digits_vertex=3); m.update_faces(m.nondegenerate_faces())
+    if len(m.faces) > most: m = m.simplify_quadric_decimation(face_count=most, aggression=4)
+    m.remove_unreferenced_vertices(); return m
 
-def slices(v, f, zs, eps):
-    ids = loops(v, f, 0); vv = np.zeros((ids.max() + 1, 3)); vv[ids.ravel()] = np.round(v, 3)[f.ravel()]
-    tz = vv[:, 2][ids]; lo, hi = tz.min(1), tz.max(1)
-    for z in zs:
-        links = {}; pts = {}
-        for t in ids[(lo < z) & (hi > z)]:
-            keys = []
-            for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
-                za, zb = vv[a, 2], vv[b, 2]
-                if (za < z) != (zb < z):
-                    k = (min(a, b), max(a, b)); keys.append(k)
-                    if k not in pts: s = (z - za) / (zb - za); pts[k] = vv[a, :2] + s * (vv[b, :2] - vv[a, :2])
-            if len(keys) == 2: links.setdefault(keys[0], []).append(keys[1]); links.setdefault(keys[1], []).append(keys[0])
-        found = []; seen = set()
-        for start in links:
-            if start in seen: continue
-            path = [start]; seen.add(start)
-            while True:
-                n = next((k for k in links[path[-1]] if k not in seen), None)
-                if n is None: break
-                path.append(n); seen.add(n)
-            p = np.array([pts[k] for k in path])
-            if len(p) < 3: continue
-            h = len(p) // 2; p = np.vstack([rdp(p[: h + 1], eps)[:-1], rdp(np.vstack([p[h:], p[:1]]), eps)[:-1]])
-            if len(p) > 2: found.append(p)
-        yield found
-
-def write(name, parts, count, colors, eps=0.18):
-    pts = np.vstack([p[0] for p in parts]); lo, hi = pts.min(0), pts.max(0); c = (lo + hi) / 2
-    parts = [(v - [c[0], c[1], lo[2]], f, k) for v, f, k in parts]; H = hi[2] - lo[2]
-    zs = (np.arange(count) + 0.503) * H / count; layers = [[] for _ in zs]
-    for v, f, k in parts:
-        for i, ls in enumerate(slices(v, f, zs, eps)):
-            if ls: layers[i].append([k] + [np.round(p / Q).astype(int).ravel().tolist() for p in ls])
-    data = {"q": Q, "h": round(float(H), 1), "size": [round(float(x), 1) for x in hi - lo], "colors": colors, "layers": layers}
-    out = ROOT / "layers"; out.mkdir(exist_ok=True); text = json.dumps(data, separators=(",", ":")); (out / f"{name}.json").write_text(text)
-    print(name, data["size"], count, len(text) // 1024, "KB")
+def write(name, parts):
+    """parts: (vertices, triangles, color, most triangles, side it comes from, number of blocks it stacks up from)"""
+    pts = np.vstack([p[0] for p in parts]); lo, hi = pts.min(0), pts.max(0); c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]
+    out = []
+    for v, f, color, most, side, blocks in parts:
+        m = tidy(v - c, f, most); piece = {"color": color, **pack(m.vertices, m.faces)}
+        if side: piece["from"] = [side[0], side[2], -side[1]]
+        if blocks > 1:
+            z0, z1 = m.bounds[:, 2]; piece["cuts"] = []
+            for z in np.linspace(z0, z1, blocks + 1)[1:-1]:
+                flat, to3d = m.section([0, 0, 1], [0, 0, z + 0.013]).to_2D(); vs, fs, n = [], [], 0
+                for shape in flat.polygons_full:
+                    pv, pf = trimesh.creation.triangulate_polygon(shape, engine="earcut"); vs.append(pv); fs.append(pf + n); n += len(pv)
+                vs = trimesh.transform_points(np.c_[np.vstack(vs), np.zeros(n)], to3d)
+                piece["cuts"].append({"at": round(float(z), 3), **pack(vs, np.vstack(fs))})
+        out.append(piece)
+    data = {"size": [round(float(x), 1) for x in (hi - lo)[[0, 2, 1]]], "parts": out}
+    folder = ROOT / "parts"; folder.mkdir(exist_ok=True); text = json.dumps(data, separators=(",", ":")); (folder / f"{name}.json").write_text(text)
+    print(name, data["size"], len(out), "pieces", len(text) // 1024, "KB")
 
 if __name__ == "__main__":
-    pr = ROOT / "projects"
-    write("pocket-scooter", scooter(pr / "pocket-scooter-dec-2026/pocket-scooter-franz-27.3mf"), 60, ["paper", "ink", "sun", "red"], 0.12)
+    pr = ROOT / "projects"; colors = ["paper", "ink", "sun", "red"]
+    body, bars, saddle, front, back, h1, h2, h3, h4, lens, tail, plate, letters = scooter(pr / "pocket-scooter-dec-2026/pocket-scooter-franz-27.3mf")
+    p = lambda part, most, side=None: (part[0], part[1], colors[part[2]], most, side, 1)
+    write("pocket-scooter", [p(front, 2400), p(back, 2400), p(body, 9000), p(h1, 700, [1, 0, 0]), p(h2, 700, [-1, 0, 0]), p(h3, 700, [1, 0, 0]), p(h4, 700, [-1, 0, 0]),
+        p(plate, 400, [0, 1, 0]), p(letters, 1100, [0, 1, 0]), p(tail, 900, [0, 1, 0]), p(saddle, 3000), p(bars, 5000), p(lens, 1200, [0, -1, 0])])
     pot, dish = simple_3mf(pr / "geometric-planter-dec-2026/planter-pot.3mf"), simple_3mf(pr / "geometric-planter-dec-2026/planter-drip-plate.3mf")
     flat = lambda m: m[0] - [*mid(m[0])[:2], m[0][:, 2].min()]
     lift = 151 - np.ptp(pot[0][:, 2])
-    write("geometric-planter", [(flat(dish), dish[1], 1), (flat(pot) + [0, 0, lift], pot[1], 0)], 56, ["paper", "clay"], 0.25)
-    for n, col in (("porcelain-reed-vase", "paper"), ("petal-twist-vase", "red"), ("leaf-bloom-vase", "leaf")):
-        write(n, [(*stl(pr / f"{n}-aug-2026.stl"), 0)], 64, [col])
-    write("token-trays", [(*stl(pr / "magnetic-hex-token-two-pod-starter-kit-aug-2026.stl"), 0)], 12, ["water"])
+    write("geometric-planter", [(flat(dish), dish[1], "clay", 3000, None, 1), (flat(pot) + [0, 0, lift], pot[1], "paper", 14000, None, 4)])
+    for n, color in (("porcelain-reed-vase", "paper"), ("petal-twist-vase", "red"), ("leaf-bloom-vase", "leaf")):
+        write(n, [(*stl(pr / f"{n}-aug-2026.stl"), color, 14000, None, 6)])
+    v, f = stl(pr / "magnetic-hex-token-two-pod-starter-kit-aug-2026.stl"); m = trimesh.Trimesh(v, f, process=False); m.merge_vertices(digits_vertex=3)
+    write("token-trays", [(x.vertices, x.faces, "water" if len(x.faces) < 100 else "ink", 400, None, 1) for x in sorted(m.split(), key=lambda x: (len(x.faces) > 100, x.bounds[0][0]))])

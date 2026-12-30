@@ -8,6 +8,10 @@ export type Print = {
   picture: string;
   alt: string;
   tall: number;
+  /** The color its page and card stand on. */
+  field: string;
+  /** The print plate, a deeper shade of the same color. */
+  plateColor: string;
   time: string;
   filament: string;
   pieces: string;
@@ -45,6 +49,8 @@ export const prints: Print[] = [
     picture: "/prints/scooter.webp",
     alt: "A white toy scooter with a black saddle and a yellow headlight",
     tall: 83,
+    field: "#f2583a",
+    plateColor: "#c2351b",
     time: "About 2 h 35 min",
     filament: "About 60 g PLA",
     pieces: "17 pieces",
@@ -71,6 +77,8 @@ export const prints: Print[] = [
     picture: "/prints/planter.webp",
     alt: "A cream planter with swirling sides sitting in a terracotta dish",
     tall: 151,
+    field: "#a9cbe6",
+    plateColor: "#5b8fbd",
     time: "6 h 35 min",
     filament: "409 g PLA",
     pieces: "2 pieces",
@@ -97,6 +105,8 @@ export const prints: Print[] = [
     picture: "/prints/porcelain-reed.webp",
     alt: "A tall white vase with fine vertical ribs",
     tall: 245,
+    field: "#2c4ccc",
+    plateColor: "#16287c",
     time: "About 9–11 h",
     filament: "About 275 g PETG",
     pieces: "1 piece",
@@ -116,6 +126,8 @@ export const prints: Print[] = [
     picture: "/prints/petal-twist.webp",
     alt: "A coral vase with soft vertical folds and a scalloped rim",
     tall: 245,
+    field: "#f6beb4",
+    plateColor: "#d98072",
     time: "Most of a day",
     filament: "About 250 g PETG",
     pieces: "1 piece",
@@ -135,6 +147,8 @@ export const prints: Print[] = [
     picture: "/prints/leaf-bloom.webp",
     alt: "A green vase with twisting folds and a flared, leafy rim",
     tall: 245,
+    field: "#f0dca4",
+    plateColor: "#c99a3a",
     time: "Most of a day",
     filament: "About 260 g PETG",
     pieces: "1 piece",
@@ -154,6 +168,8 @@ export const prints: Print[] = [
     picture: "/prints/hex.webp",
     alt: "Two blue six-sided trays with twelve small magnet cups",
     tall: 22,
+    field: "#f7b731",
+    plateColor: "#d6860c",
     time: "About 5–6 h",
     filament: "About 80 g PLA",
     pieces: "2 trays, 12 cups",
