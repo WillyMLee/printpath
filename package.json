@@ -15,7 +15,7 @@
     "deploy:dry": "npm run build && wrangler deploy --dry-run"
   },
   "dependencies": {
-    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@vitejs/plugin-react": "latest",
     "lucide-react": "latest",
     "react": "latest",

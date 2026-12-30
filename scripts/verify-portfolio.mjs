@@ -42,8 +42,11 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 }, reducedMotion: 'reduce' });
   page.on('pageerror', (error) => failures.push(error.message));
   await go(page, '#home', 'Pick something. Print it.');
-  await imageAndFit(page, '.pp-hero-art .scooter');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('.pp-hero-art canvas[data-ready]').waitFor();
+  await page.getByRole('button', { name: 'Planter', exact: true }).click();
+  await page.locator('.pp-hero-art canvas[data-ready][aria-label*="planter"]').waitFor();
+  await page.reload();
+  await page.getByRole('heading', { level: 1 }).waitFor();
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Skip to content');
   await page.keyboard.press('Enter');
@@ -60,6 +63,14 @@ try {
   await page.getByRole('heading', { level: 1, name: 'Pocket Scooter' }).waitFor();
   assert(await page.locator('.pp-print-copy .pp-fit').isVisible(), 'The printer choice should carry over');
   assert(await page.getByText(/Franz '27/).first().isVisible());
+  await page.locator('.pp-print-art canvas[data-ready]').waitFor();
+  const ink = () => page.locator('.pp-print-art canvas').evaluate((node) => node.getContext('2d').getImageData(0, 0, node.width, node.height).data.reduce((sum, value, at) => sum + (at % 4 === 3 && value ? 1 : 0), 0));
+  const whole = await ink();
+  await page.getByLabel('Watch it build').fill('30');
+  await page.waitForFunction(() => document.querySelector('.pp-viewer-tools output')?.textContent === '25 mm');
+  await page.waitForTimeout(150);
+  assert(await ink() < whole * 0.8, 'The slider should take layers off');
+  await page.getByLabel('Watch it build').fill('100');
   await capture(page, 'scooter-desktop');
   const scooter = await fetchHash(page, 'Download scooter');
   assert.deepEqual([...scooter.bytes.subarray(0, 4)], [80, 75, 3, 4]);
@@ -75,7 +86,8 @@ try {
   for (const hash of [...printIds, ...ideaIds]) {
     await page.goto(new URL(hash, base).href);
     await page.locator('.pp-print h1').waitFor();
-    await imageAndFit(page, '.pp-print-art img');
+    if (printIds.includes(hash)) await page.locator('.pp-print-art canvas[data-ready]').waitFor();
+    else await imageAndFit(page, '.pp-print-art img');
     for (const details of await page.locator('details').all()) await details.evaluate((node) => { node.open = true; });
     for (const url of await page.locator('.pp-print a[href^="/"], .pp-print img').evaluateAll((nodes) => nodes.map((node) => node.href || node.src))) files.add(url);
   }

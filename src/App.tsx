@@ -1302,7 +1302,7 @@ export default function App() {
       <a className="portfolio-skip" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
       <header className="pp-top">
         <div className="pp-wrap pp-top-inner">
-          <a className="pp-logo" href="#home" aria-label="PrintPath home"><Box size={24} aria-hidden="true" /> PrintPath</a>
+          <a className="pp-logo" href="#home" aria-label="PrintPath home"><svg viewBox="0 0 13 13" width="26" height="26" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h7v1H3zM1 1h2v1H1zM10 1h2v1h-2zM0 2h1v2H0zM12 2h1v6h-1zM0 4h1v6H0zM11 8h1v2h-1zM9 10h2v1H9zM1 10h1v1H1zM2 11h7v1H2zM4 3h5v1H4zM3 4h1v4H3zM9 4h1v3H9zM8 7h1v1H8zM4 8h4v1H4z"/><path fill="#d9480f" d="M5 5h2v2H5z"/></svg> PrintPath</a>
           <nav className="pp-nav" aria-label="Main navigation">
             {siteNav.map(([page, label, href]) => <a key={page} href={href} aria-current={currentPage === page || (currentPage === "projects" && page === (ideas.some((idea) => idea.id === routeProject) ? "ideas" : "overview")) ? "page" : undefined}>{label}</a>)}
           </nav>

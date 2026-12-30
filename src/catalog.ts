@@ -7,7 +7,7 @@ export type Print = {
   about: string;
   picture: string;
   alt: string;
-  color: string;
+  tall: number;
   time: string;
   filament: string;
   pieces: string;
@@ -44,7 +44,7 @@ export const prints: Print[] = [
     about: "A little desk scooter with wheels designed to spin. The pieces click together, so there's no glue and no screws. The number plate says Franz '27.",
     picture: "/prints/scooter.webp",
     alt: "A white toy scooter with a black saddle and a yellow headlight",
-    color: "sky",
+    tall: 83,
     time: "About 2 h 35 min",
     filament: "About 60 g PLA",
     pieces: "17 pieces",
@@ -70,7 +70,7 @@ export const prints: Print[] = [
     about: "A low, rounded pot with drain holes, plus a dish that catches the water. The pot lifts out for watering.",
     picture: "/prints/planter.webp",
     alt: "A cream planter with swirling sides sitting in a terracotta dish",
-    color: "sun",
+    tall: 151,
     time: "6 h 35 min",
     filament: "409 g PLA",
     pieces: "2 pieces",
@@ -96,7 +96,7 @@ export const prints: Print[] = [
     about: "A plain vase with 36 fine ribs and a wide, round opening. It looks best in white.",
     picture: "/prints/porcelain-reed.webp",
     alt: "A tall white vase with fine vertical ribs",
-    color: "lilac",
+    tall: 245,
     time: "About 9–11 h",
     filament: "About 275 g PETG",
     pieces: "1 piece",
@@ -115,7 +115,7 @@ export const prints: Print[] = [
     about: "A rounded vase that narrows toward a petal-shaped opening. Good for a small bunch of flowers.",
     picture: "/prints/petal-twist.webp",
     alt: "A coral vase with soft vertical folds and a scalloped rim",
-    color: "peach",
+    tall: 245,
     time: "Most of a day",
     filament: "About 250 g PETG",
     pieces: "1 piece",
@@ -134,7 +134,7 @@ export const prints: Print[] = [
     about: "Seven leaf-like folds rise into a flared rim, with room for a fuller, leafier bunch.",
     picture: "/prints/leaf-bloom.webp",
     alt: "A green vase with twisting folds and a flared, leafy rim",
-    color: "mint",
+    tall: 245,
     time: "Most of a day",
     filament: "About 260 g PETG",
     pieces: "1 piece",
@@ -153,7 +153,7 @@ export const prints: Print[] = [
     about: "Six-sided trays that hold tokens and join with small magnets. The starter set makes two.",
     picture: "/prints/hex.webp",
     alt: "Two blue six-sided trays with twelve small magnet cups",
-    color: "rose",
+    tall: 22,
     time: "About 5–6 h",
     filament: "About 80 g PLA",
     pieces: "2 trays, 12 cups",

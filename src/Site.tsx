@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Check, Download } from "lucide-react";
 import { fits, ideas, oldPrintIds, printers, prints, type Idea, type Print, type PrinterId } from "./catalog";
+import { Contour, Terrain } from "./Contour";
 import { ideaNotes, phoneOceanVersions } from "./ideaNotes";
 
 const PRINTER_KEY = "printpath-my-printer";
@@ -40,21 +41,42 @@ function FitNote({ print, printer }: { print: Print; printer: PrinterId }) {
     : <span className="pp-fit no">Too big for your printer</span>;
 }
 
+const heroPrints = [["pocket-scooter", "Scooter"], ["geometric-planter", "Planter"], ["petal-twist-vase", "Vase"]] as const;
+
+function PrintCard({ print, printer }: { print: Print; printer: PrinterId }) {
+  const [map, setMap] = useState(false);
+  return (
+    <a className="pp-card" href={link(print.id)} onPointerEnter={(event) => event.pointerType === "mouse" && setMap(true)} onPointerLeave={() => setMap(false)}>
+      <span className="pp-card-art"><Contour id={print.id} picture={print.picture} map={map} /></span>
+      <span className="pp-card-copy">
+        <h3>{print.name}</h3>
+        <p>{print.line}</p>
+        <span className="pp-card-facts">{print.time}<br />{print.filament}</span>
+        <FitNote print={print} printer={printer} />
+      </span>
+    </a>
+  );
+}
+
 function Home() {
   const [printer, setPrinter] = usePrinter();
+  const [hero, setHero] = useState(0);
+  const heroPrint = prints.find((print) => print.id === heroPrints[hero][0])!;
   return (
     <>
       <section className="pp-hero" aria-labelledby="pp-title">
+        <Terrain quiet="hero" />
         <div className="pp-wrap pp-hero-inner">
-          <div className="pp-hero-copy">
+          <div className="pp-hero-copy pp-rise">
             <h1 id="pp-title">Pick something. Print it.</h1>
             <p>Free 3D prints with plain instructions. You don't need to design anything.</p>
             <a className="pp-button" href="#prints" onClick={(event) => { event.preventDefault(); document.getElementById("prints")?.scrollIntoView(); }}>See the prints</a>
           </div>
-          <div className="pp-hero-art" aria-hidden="true">
-            <img className="vase" src="/prints/petal-twist.webp" alt="" />
-            <img className="planter" src="/prints/planter.webp" alt="" />
-            <img className="scooter" src="/prints/scooter.webp" alt="" fetchPriority="high" />
+          <div className="pp-hero-art">
+            <Contour id={heroPrint.id} picture={heroPrint.picture} alt={heroPrint.alt} block={2} turn key={heroPrint.id} />
+          </div>
+          <div className="pp-switch" role="group" aria-label="Show a print" style={{ "--at": hero } as CSSProperties}>
+            {heroPrints.map(([id, label], index) => <button key={id} aria-pressed={index === hero} onClick={() => setHero(index)}>{label}</button>)}
           </div>
         </div>
       </section>
@@ -63,26 +85,37 @@ function Home() {
           <h2 id="pp-prints-title">Prints</h2>
           <PrinterPicker value={printer} onChange={setPrinter} />
         </div>
-        <div className="pp-grid">
-          {prints.map((print) => (
-            <a className="pp-card" href={link(print.id)} key={print.id}>
-              <span className={`pp-card-art ${print.color}`}><img src={print.picture} alt="" loading="lazy" decoding="async" /></span>
-              <h3>{print.name}</h3>
-              <p>{print.line}</p>
-              <span className="pp-card-facts">{print.time} · {print.filament}</span>
-              <FitNote print={print} printer={printer} />
-            </a>
-          ))}
-        </div>
+        <div className="pp-grid pp-sheet">{prints.map((print) => <PrintCard print={print} printer={printer} key={print.id} />)}</div>
         <p className="pp-honest">These designs are new. Nobody has confirmed a finished print of them yet, so treat your first one as a test.</p>
       </section>
       <section className="pp-band">
+        <Terrain night quiet="band" />
         <div className="pp-wrap pp-band-inner">
-          <div><h2>First time printing?</h2><p>Go from a downloaded file to a finished print in five steps.</p></div>
-          <a className="pp-button" href="#help">Show me how</a>
+          <h2>First time printing?</h2>
+          <p>Go from a downloaded file to a finished print in five steps.</p>
+          <a className="pp-button light" href="#help">Show me how</a>
         </div>
       </section>
     </>
+  );
+}
+
+function LayerViewer({ print }: { print: Print }) {
+  const [built, setBuilt] = useState(100);
+  const [map, setMap] = useState(false);
+  const total = print.tall;
+  return (
+    <div className="pp-viewer">
+      <div className="pp-print-art"><Contour id={print.id} picture={print.picture} alt={print.alt} block={2} grow={built / 100} map={map} turn /></div>
+      <div className="pp-viewer-tools">
+        <label htmlFor="pp-built">Watch it build</label>
+        <input id="pp-built" type="range" min={4} max={100} value={built} onChange={(event) => setBuilt(Number(event.target.value))} aria-valuetext={`${Math.round((built / 100) * total)} of ${total} millimeters tall`} style={{ "--fill": `${((built - 4) / 96) * 100}%` } as CSSProperties} />
+        <output htmlFor="pp-built">{Math.round((built / 100) * total)} mm</output>
+        <div className="pp-switch two" role="group" aria-label="View" style={{ "--at": map ? 1 : 0 } as CSSProperties}>
+          <button aria-pressed={!map} onClick={() => setMap(false)}>Side</button><button aria-pressed={map} onClick={() => setMap(true)}>Top</button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -92,8 +125,8 @@ function PrintPage({ print }: { print: Print }) {
     <article className="pp-wrap pp-print">
       <a className="pp-back" href="#home"><ArrowLeft size={18} aria-hidden="true" /> All prints</a>
       <div className="pp-print-top">
-        <div className={`pp-print-art ${print.color}`}><img src={print.picture} alt={print.alt} fetchPriority="high" /></div>
-        <div className="pp-print-copy">
+        <LayerViewer print={print} />
+        <div className="pp-print-copy pp-rise">
           <h1>{print.name}</h1>
           <p className="pp-lead">{print.about}</p>
           <dl className="pp-facts">
@@ -122,7 +155,10 @@ function PrintPage({ print }: { print: Print }) {
           </ul></section>
         </aside>
       </div>
-      {print.extra && <div className="pp-extras">{print.extra.map((item) => <figure className="pp-extra" key={item.image}><img src={item.image} alt={item.alt} loading="lazy" decoding="async" /><figcaption>{item.text}</figcaption></figure>)}</div>}
+      <div className="pp-extras">
+        <figure className="pp-extra"><img className="cut" src={print.picture} alt="" loading="lazy" decoding="async" /><figcaption>How it should look</figcaption></figure>
+        {print.extra?.map((item) => <figure className="pp-extra" key={item.image}><img src={item.image} alt={item.alt} loading="lazy" decoding="async" /><figcaption>{item.text}</figcaption></figure>)}
+      </div>
       <details className="pp-more">
         <summary>All the details</summary>
         <dl className="pp-table">{print.details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
@@ -185,7 +221,7 @@ function Ideas() {
         <div className="pp-grid small">{ideas.filter((idea) => idea.stage === stage).map((idea) => (
           <a className="pp-card" href={link(idea.id)} key={idea.id}>
             <span className="pp-card-art plain"><img src={idea.image} alt="" loading="lazy" decoding="async" /></span>
-            <h3>{idea.name}</h3><p>{idea.line}</p>
+            <span className="pp-card-copy"><h3>{idea.name}</h3><p>{idea.line}</p></span>
           </a>))}</div>
       </section>)}
     </div>
@@ -239,5 +275,5 @@ export default function Site({ page, project, onStart }: { page: "overview" | "p
     const idea = ideas.find((item) => item.id === project);
     content = print ? <PrintPage print={print} key={print.id} /> : idea ? <IdeaPage idea={idea} onStart={onStart} key={idea.id} /> : <Missing />;
   }
-  return <main className="pp-main" id="main-content" tabIndex={-1}>{content}</main>;
+  return <main className="pp-main" id="main-content" tabIndex={-1}><div className="pp-page" key={`${page}/${project ?? ""}`}>{content}</div></main>;
 }
