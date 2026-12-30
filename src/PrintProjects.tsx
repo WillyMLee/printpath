@@ -17,6 +17,7 @@ type PrintProject = PortfolioEntry & {
 };
 
 const planterPath = "/projects/geometric-planter-dec-2026";
+const scooterPath = "/projects/pocket-scooter-dec-2026";
 
 /** Finished designs with downloadable print files. Add an entry here to publish one. */
 export const printProjects: PrintProject[] = [
@@ -54,6 +55,36 @@ export const printProjects: PrintProject[] = [
     ],
     guide: `${planterPath}/PRINT-GUIDE.md`,
   },
+  {
+    id: "pocket-scooter",
+    title: "Pocket Scooter",
+    category: "Toys & Gifts",
+    date: "Dec 2026",
+    state: "Ready to print",
+    image: `${scooterPath}/scooter-assembled.webp`,
+    alt: "A small white Vespa-style scooter with a black saddle, yellow headlight and red tail light",
+    intro: "A Vespa-style desk scooter that clicks together, with wheels designed to spin.",
+    tag: "Ready to print",
+    printTitle: "One plate, no glue or screws",
+    specs: [["1 plate", "Bambu Lab P1S"], ["2 h 35 min", "Sliced estimate"], ["60 g", "PLA, 4 colors"], ["None", "Supports"]],
+    files: [{ label: "Download scooter", url: `${scooterPath}/pocket-scooter-click-together.3mf` }],
+    note: "Not yet confirmed on a physical print. Latch fit and wheel spin have only been checked in simulation. Small parts: not for small children.",
+    detail: {
+      title: "Everything clicks into place.",
+      body: "Hub caps snap onto split axles, and click pins hold the saddle and handlebar. The headlight, tail light and license plate press in.",
+      image: `${scooterPath}/pieces.webp`,
+      alt: "The scooter's printed pieces laid out: body, handlebar, hub caps, saddle, wheels, axles, pins, lights and license plate",
+    },
+    tech: [
+      ["Assembled size", "117 × 60 × 83 mm"],
+      ["Construction", "17 printed pieces · no glue or screws"],
+      ["Print profile", "P1S · 0.4 mm nozzle · 0.20 mm layers · Textured PEI"],
+      ["Colors", "AMS 1 white · 2 black · 3 yellow · 4 red"],
+      ["Color changes", "3, with about 2 g purged"],
+      ["Plate layout", "Prints by object. Do not move the parts or use Auto Arrange."],
+    ],
+    guide: `${scooterPath}/PRINT-GUIDE.md`,
+  },
 ];
 
 export function PrintProjectPage({ project }: { project: PrintProject }) {
@@ -81,7 +112,7 @@ export function PrintProjectPage({ project }: { project: PrintProject }) {
       <details className="folio-disclosure">
         <summary>Dimensions and print setup <ChevronDown size={17} aria-hidden="true" /></summary>
         <dl className="dock-tech">{project.tech.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        <a className="folio-link" href={project.guide} download>Download print guide <ArrowRight size={15} aria-hidden="true" /></a>
+        <a className="folio-link" href={project.guide} download>Download guide <ArrowRight size={15} aria-hidden="true" /></a>
       </details>
     </article>
   );
