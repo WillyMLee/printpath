@@ -8,8 +8,6 @@ export type Print = {
   picture: string;
   alt: string;
   tall: number;
-  /** The color of its print plate. */
-  plateColor: string;
   time: string;
   filament: string;
   pieces: string;
@@ -47,7 +45,6 @@ export const prints: Print[] = [
     picture: "/prints/scooter.webp",
     alt: "A white toy scooter with a black saddle and a yellow headlight",
     tall: 83,
-    plateColor: "#f2583a",
     time: "About 2 h 35 min",
     filament: "About 60 g PLA",
     pieces: "17 pieces",
@@ -74,7 +71,6 @@ export const prints: Print[] = [
     picture: "/prints/planter.webp",
     alt: "A cream planter with swirling sides sitting in a terracotta dish",
     tall: 151,
-    plateColor: "#a9cbe6",
     time: "6 h 35 min",
     filament: "409 g PLA",
     pieces: "2 pieces",
@@ -101,7 +97,6 @@ export const prints: Print[] = [
     picture: "/prints/porcelain-reed.webp",
     alt: "A tall white vase with fine vertical ribs",
     tall: 245,
-    plateColor: "#2c4ccc",
     time: "About 9–11 h",
     filament: "About 275 g PETG",
     pieces: "1 piece",
@@ -121,7 +116,6 @@ export const prints: Print[] = [
     picture: "/prints/petal-twist.webp",
     alt: "A coral vase with soft vertical folds and a scalloped rim",
     tall: 245,
-    plateColor: "#f6beb4",
     time: "Most of a day",
     filament: "About 250 g PETG",
     pieces: "1 piece",
@@ -141,7 +135,6 @@ export const prints: Print[] = [
     picture: "/prints/leaf-bloom.webp",
     alt: "A green vase with twisting folds and a flared, leafy rim",
     tall: 245,
-    plateColor: "#f0dca4",
     time: "Most of a day",
     filament: "About 260 g PETG",
     pieces: "1 piece",
@@ -161,7 +154,6 @@ export const prints: Print[] = [
     picture: "/prints/hex.webp",
     alt: "Two blue six-sided trays with twelve small magnet cups",
     tall: 22,
-    plateColor: "#f7b731",
     time: "About 5–6 h",
     filament: "About 80 g PLA",
     pieces: "2 trays, 12 cups",
@@ -193,6 +185,9 @@ export const printers = [
   { id: "large", label: "Other, 256 mm or bigger", size: [256, 256, 256] },
 ] as const;
 export type PrinterId = (typeof printers)[number]["id"] | "";
+
+/** The plate a drawing stands on: yours once you choose a printer, or the common 256 mm one. */
+export const bedOf = (printerId: PrinterId) => { const printer = printers.find((item) => item.id === printerId); return printer ? printer.size[0] : 256; };
 
 export function fits(print: Print, printerId: PrinterId): boolean | undefined {
   const printer = printers.find((item) => item.id === printerId);

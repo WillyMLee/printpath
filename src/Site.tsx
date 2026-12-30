@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Check, Download, Pause, Play, RotateCcw } from "lucide-react";
-import { fits, ideas, oldPrintIds, printers, prints, type Idea, type Print, type PrinterId } from "./catalog";
+import { bedOf, fits, ideas, oldPrintIds, printers, prints, type Idea, type Print, type PrinterId } from "./catalog";
 import { PlateView } from "./PlateView";
 import { ideaNotes, phoneOceanVersions } from "./ideaNotes";
 
@@ -47,11 +47,11 @@ function PrintCard({ print, printer }: { print: Print; printer: PrinterId }) {
   const [turning, setTurning] = useState(false);
   return (
     <a className="pp-card" href={link(print.id)} onPointerEnter={(event) => event.pointerType === "mouse" && setTurning(true)} onPointerLeave={() => setTurning(false)} onFocus={() => setTurning(true)} onBlur={() => setTurning(false)}>
-      <span className="pp-card-art"><PlateView id={print.id} plate={print.plateColor} picture={print.picture} hover={turning} /></span>
+      <span className="pp-card-art"><PlateView id={print.id} picture={print.picture} bed={bedOf(printer)} zoom={0.62} hover={turning} /></span>
       <span className="pp-card-copy">
         <h3>{print.name}</h3>
         <p>{print.line}</p>
-        <span className="pp-card-facts">{print.time}<br />{print.filament}</span>
+        <span className="pp-card-facts">{print.time}, {print.filament.replace(/^A/, "a")}</span>
         <FitNote print={print} printer={printer} />
       </span>
     </a>
@@ -63,11 +63,12 @@ function Home() {
   const [hero, setHero] = useState(0);
   const [spin, setSpin] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [again, setAgain] = useState(0);
+  const [near] = useState(() => window.matchMedia("(max-width: 820px)").matches ? 0.74 : 1);
   const heroPrint = prints.find((print) => print.id === heroPrints[hero][0])!;
   return (
     <>
       <section className="pp-hero" aria-labelledby="pp-title">
-        <div className="pp-hero-stage"><PlateView id={heroPrint.id} plate={heroPrint.plateColor} picture={heroPrint.picture} alt={heroPrint.alt} spin={spin} again={again} score drag key={heroPrint.id} /></div>
+        <div className="pp-hero-stage"><PlateView id={heroPrint.id} picture={heroPrint.picture} alt={heroPrint.alt} zoom={near} spin={spin} again={again} drag key={heroPrint.id} /></div>
         <div className="pp-wrap pp-hero-inner">
           <div className="pp-hero-copy pp-rise">
             <h1 id="pp-title">Pick something. Print it.</h1>
@@ -91,25 +92,19 @@ function Home() {
         <div className="pp-grid">{prints.map((print) => <PrintCard print={print} printer={printer} key={print.id} />)}</div>
         <p className="pp-honest">These designs are new. Nobody has confirmed a finished print of them yet, so treat your first one as a test.</p>
       </section>
-      <section className="pp-band">
-        <div className="pp-wrap pp-band-inner">
-          <ol className="pp-stairs" aria-hidden="true">{helpSteps.map(([title], index) => <li key={title}><span>{index + 1}</span></li>)}</ol>
-          <div className="pp-band-copy">
-            <h2>First time printing?</h2>
-            <p>Go from a downloaded file to a finished print in five steps.</p>
-            <a className="pp-button" href="#help">Show me how</a>
-          </div>
-        </div>
+      <section className="pp-wrap pp-start" aria-labelledby="pp-start-title">
+        <div className="pp-section-top"><h2 id="pp-start-title">How it works</h2><a className="pp-text-link" href="#help">Read the full guide <ArrowRight size={18} aria-hidden="true" /></a></div>
+        <ol>{helpSteps.map(([title, , short]) => <li key={title}><h3>{title}</h3><p>{short}</p></li>)}</ol>
       </section>
     </>
   );
 }
 
-function BuildViewer({ print }: { print: Print }) {
+function BuildViewer({ print, bed }: { print: Print; bed: number }) {
   const [built, setBuilt] = useState(100);
   return (
     <div className="pp-viewer">
-      <div className="pp-print-art"><PlateView id={print.id} plate={print.plateColor} picture={print.picture} alt={print.alt} built={built / 100} score drag /></div>
+      <div className="pp-print-art"><PlateView id={print.id} picture={print.picture} alt={print.alt} bed={bed} built={built / 100} drag /></div>
       <div className="pp-viewer-tools">
         <label htmlFor="pp-built">Build it</label>
         <input id="pp-built" type="range" min={0} max={100} value={built} onChange={(event) => setBuilt(Number(event.target.value))} aria-valuetext={`${built}% built`} style={{ "--fill": `${built}%` } as CSSProperties} />
@@ -124,7 +119,7 @@ function PrintPage({ print }: { print: Print }) {
     <article className="pp-wrap pp-print">
       <a className="pp-back" href="#home"><ArrowLeft size={18} aria-hidden="true" /> All prints</a>
       <div className="pp-print-top">
-        <BuildViewer print={print} />
+        <BuildViewer print={print} bed={bedOf(printer)} />
         <div className="pp-print-copy pp-rise">
           <h1>{print.name}</h1>
           <p className="pp-lead">{print.about}</p>
@@ -166,16 +161,17 @@ function PrintPage({ print }: { print: Print }) {
           {print.moreFiles?.map((file) => <li key={file.url}><a href={file.url} download>{file.label}</a></li>)}
         </ul>
       </details>
+      <nav className="pp-next" aria-label="More prints">{[prints.length - 1, 1].map((step, side) => { const other = prints[(prints.indexOf(print) + step) % prints.length]; return <a href={link(other.id)} key={other.id}>{side === 0 && <ArrowLeft size={18} aria-hidden="true" />}<span><small>{side ? "Next" : "Previous"}</small>{other.name}</span>{side === 1 && <ArrowRight size={18} aria-hidden="true" />}</a>; })}</nav>
     </article>
   );
 }
 
 const helpSteps = [
-  ["Get a slicer", <>A slicer is a free app that turns a 3D file into instructions for your printer. Bambu owners can use <a href="https://bambulab.com/en/download/studio" target="_blank" rel="noreferrer">Bambu Studio</a>. Most other printers work with <a href="https://www.orcaslicer.com" target="_blank" rel="noreferrer">OrcaSlicer</a>.</>],
-  ["Open the file", "Download a print from this site and open it in your slicer. Choose your printer, and the filament you've loaded."],
-  ["Slice it", "Press Slice. You'll see how long it takes and how much filament it uses. Drag the slider to watch it build up, layer by layer."],
-  ["Check the printer", "Make sure the plate is clean, dry and empty, and that there's enough filament on the spool."],
-  ["Print, and watch the start", "Stay for the first few layers. If they stick flat to the plate, the rest usually goes well. Let the plate cool before you lift the print off."],
+  ["Get a slicer", <>A slicer is a free app that turns a 3D file into instructions for your printer. Bambu owners can use <a href="https://bambulab.com/en/download/studio" target="_blank" rel="noreferrer">Bambu Studio</a>. Most other printers work with <a href="https://www.orcaslicer.com" target="_blank" rel="noreferrer">OrcaSlicer</a>.</>, "A free app that prepares files for your printer."],
+  ["Open the file", "Download a print from this site and open it in your slicer. Choose your printer, and the filament you've loaded.", "Download a print and open it in the slicer."],
+  ["Slice it", "Press Slice. You'll see how long it takes and how much filament it uses. Drag the slider to watch it build up, layer by layer.", "One button. It shows the time and filament."],
+  ["Check the printer", "Make sure the plate is clean, dry and empty, and that there's enough filament on the spool.", "Clean, empty plate. Enough filament."],
+  ["Print, and watch the start", "Stay for the first few layers. If they stick flat to the plate, the rest usually goes well. Let the plate cool before you lift the print off.", "Stay for the first few layers."],
 ] as const;
 
 const problems = [

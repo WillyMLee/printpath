@@ -5,7 +5,10 @@ type Props = {
   id: string;
   picture: string;
   alt?: string;
-  plate: string;
+  /** Width of the build plate in mm. The print is drawn to the same scale. */
+  bed?: number;
+  /** 1 shows the whole plate. Smaller comes closer. */
+  zoom?: number;
   /** Keeps turning slowly on its own. */
   spin?: boolean;
   /** Turns while this is true, then settles back. */
@@ -14,8 +17,6 @@ type Props = {
   built?: number;
   /** Change this to build it again. */
   again?: number;
-  /** Show a row of blocks that fills up as the pieces land. */
-  score?: boolean;
   /** Drag to turn it. */
   drag?: boolean;
 };
@@ -24,11 +25,11 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 const TURN = Math.PI * 2;
 
 /** A print, dropped piece by piece onto its plate. */
-export function PlateView({ id, picture, alt = "", plate, spin = false, hover = false, built = 1, again = 0, score = false, drag = false }: Props) {
+export function PlateView({ id, picture, alt = "", bed = 256, zoom = 1, spin = false, hover = false, built = 1, again = 0, drag = false }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
   const want = useRef({ spin, hover, built });
-  const tally = useRef<HTMLSpanElement>(null), replay = useRef<() => void>(() => undefined);
+  const seenOnce = useRef(false), replay = useRef<() => void>(() => undefined);
   const nudge = useRef<() => void>(() => undefined);
   want.current = { spin, hover, built };
   useEffect(() => { nudge.current(); }, [spin, hover, built]);
@@ -40,15 +41,7 @@ export function PlateView({ id, picture, alt = "", plate, spin = false, hover = 
     if (!canvas) return;
     let quick = still(), slow = 0;
     let gone = false, asked = false, seen = false, frame = 0, last = 0, stage: Stage | undefined;
-    let time = 0, landed = quick, yaw = 0, speed = 0, held: { x: number; yaw: number } | undefined, dirty = true;
-
-    const points = () => {
-      const row = tally.current;
-      if (!row || !stage) return;
-      const [got, all] = stage.count(time);
-      if (row.childElementCount !== all) row.replaceChildren(...Array.from({ length: all }, () => document.createElement("i")));
-      [...row.children].forEach((block, at) => block.classList.toggle("on", at < got));
-    };
+    let time = 0, landed = quick || seenOnce.current, yaw = 0, speed = 0, held: { x: number; yaw: number } | undefined, dirty = true;
 
     const tick = (now: number) => {
       frame = 0;
@@ -59,7 +52,7 @@ export function PlateView({ id, picture, alt = "", plate, spin = false, hover = 
       last = now;
       const before = time;
       if (quick) time = end;
-      else if (!landed) { time = Math.min(end, time + passed); landed = time >= end; }
+      else if (!landed) { time = Math.min(end, time + passed); landed = seenOnce.current = time >= end; }
       else time = Math.abs(end - time) < 0.004 ? end : time + (end - time) * (1 - Math.exp(-passed * 14));
       const pace = quick || held ? 0 : goal.hover ? 1.15 : goal.spin ? 0.2 : 0;
       speed += (pace - speed) * (1 - Math.exp(-passed * 5));
@@ -71,7 +64,7 @@ export function PlateView({ id, picture, alt = "", plate, spin = false, hover = 
         yaw = Math.abs(short - yaw) < 0.002 ? short : yaw + (short - yaw) * (1 - Math.exp(-passed * 4));
       }
       const moving = time !== before || yaw !== turned || speed !== 0;
-      if (moving || dirty) { dirty = false; if (!stage.draw(canvas, time, yaw)) { setFailed(true); return; } canvas.dataset.ready = "true"; canvas.dataset.built = (time / stage.length).toFixed(2); points(); }
+      if (moving || dirty) { dirty = false; if (!stage.draw(canvas, time, yaw)) { setFailed(true); return; } canvas.dataset.ready = "true"; canvas.dataset.built = (time / stage.length).toFixed(2); }
       if (seen && (moving || pace || time !== end)) frame = requestAnimationFrame(tick); else last = 0;
     };
     const wake = () => { if (!frame && stage && !gone) frame = requestAnimationFrame(tick); };
@@ -94,7 +87,7 @@ export function PlateView({ id, picture, alt = "", plate, spin = false, hover = 
       import("./plate").then(async ({ Stage: Build, loadBuild }) => {
         const pieces = await loadBuild(id);
         if (gone) return;
-        stage = new Build(id, pieces, plate); yaw = stage.rest - (want.current.spin && !quick ? 0.7 : 0); wake();
+        stage = new Build(id, pieces, { bed, zoom }); if (landed) time = want.current.built * stage.length; yaw = stage.rest - (want.current.spin && !quick ? 0.7 : 0); wake();
       }).catch(() => { if (!gone) setFailed(true); });
     }, { threshold: 0.15 });
     watcher.observe(canvas);
@@ -107,8 +100,8 @@ export function PlateView({ id, picture, alt = "", plate, spin = false, hover = 
       gone = true; cancelAnimationFrame(frame); resized.disconnect(); watcher.disconnect(); stage?.dispose();
       canvas.removeEventListener("pointerdown", down); canvas.removeEventListener("pointermove", move); canvas.removeEventListener("pointerup", up); canvas.removeEventListener("pointercancel", up);
     };
-  }, [id, plate, drag]);
+  }, [id, bed, zoom, drag]);
 
   if (failed) return <img className="pp-plate-fallback" src={picture} alt={alt} />;
-  return <>{score && <span className="pp-tally" ref={tally} aria-hidden="true" />}<canvas ref={ref} className={`pp-plate${drag ? " turns" : ""}`} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} /></>;
+  return <canvas ref={ref} className={`pp-plate${drag ? " turns" : ""}`} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} />;
 }
