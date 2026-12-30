@@ -15,31 +15,34 @@ import {
   Link2,
   LockKeyhole,
   LogIn,
-  LogOut,
   PackageCheck,
   PencilRuler,
-  Plus,
   Printer,
   RotateCcw,
   Ruler,
-  Settings,
   ShieldCheck,
-  Sparkles,
   Wifi,
   WifiOff,
   X,
 } from "lucide-react";
-import Dashboard, { SHOWCASED_PROJECT_COUNT, type AppPage, type StarterTemplate } from "./Dashboard";
+import Dashboard, { type AppPage, type StarterTemplate } from "./Dashboard";
+import Site from "./Site";
+import { ideas, prints } from "./catalog";
 import { createProjectStore, type ProjectStoreSummary } from "./projectStore";
-import roadmapUrl from "../IMPLEMENTATION_ROADMAP.md?url";
 
-const portfolioNav = [
-  ["overview", "Home"], ["projects", "Projects"], ["library", "Templates"], ["process", "Process"],
+const siteNav = [
+  ["overview", "Prints", "#home"], ["help", "How to print", "#help"], ["ideas", "What's next", "#ideas"],
 ] as const;
+
+type PublicPage = "overview" | "projects" | "help" | "ideas";
+function isPublicPage(page: AppPage): page is PublicPage {
+  return page === "overview" || page === "projects" || page === "help" || page === "ideas";
+}
 
 function readPortfolioRoute(): { page: AppPage; project?: string } {
   const [page, project] = window.location.hash.slice(1).split("/");
-  if (page === "projects") return { page, project };
+  if (page === "projects") return project ? { page, project } : { page: "overview" };
+  if (page === "help" || page === "ideas") return { page };
   if (page === "library" || page === "process" || page === "settings" || page === "make") return { page };
   // The protected workbench is entered through Maker Mode, not a public hash.
   return { page: "overview" };
@@ -1297,19 +1300,18 @@ export default function App() {
   return (
     <div className="app-shell portfolio-app">
       <a className="portfolio-skip" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
-      <header className="portfolio-topbar">
-        <div className="portfolio-topbar-inner">
-          <a className="portfolio-wordmark" href="#home" aria-label="PrintPath home"><Box size={20} aria-hidden="true" /> PrintPath</a>
-          <nav className="portfolio-nav" aria-label="Main navigation">
-            {portfolioNav.map(([page, label]) => <a key={page} href={page === "overview" ? "#home" : `#${page}`} aria-current={currentPage === page ? "page" : undefined}>{label}</a>)}
+      <header className="pp-top">
+        <div className="pp-wrap pp-top-inner">
+          <a className="pp-logo" href="#home" aria-label="PrintPath home"><Box size={24} aria-hidden="true" /> PrintPath</a>
+          <nav className="pp-nav" aria-label="Main navigation">
+            {siteNav.map(([page, label, href]) => <a key={page} href={href} aria-current={currentPage === page || (currentPage === "projects" && page === (ideas.some((idea) => idea.id === routeProject) ? "ideas" : "overview")) ? "page" : undefined}>{label}</a>)}
           </nav>
-          <div className="portfolio-account">
-            {accessMode === "maker" ? <><a href="#make" className="portfolio-maker" aria-current={currentPage === "make" || currentPage === "workbench" ? "page" : undefined}><Plus size={15} aria-hidden="true" /> Design</a><button className="portfolio-signout" onClick={() => void signOut()} aria-label="Sign out of Maker Mode"><LogOut size={17} /></button></> : <button className="portfolio-maker" onClick={() => requestMakerAccess()}><LockKeyhole size={14} aria-hidden="true" /> Maker sign in</button>}
-          </div>
         </div>
       </header>
 
-      {currentPage !== "workbench" ? (
+      {isPublicPage(currentPage)
+        ? <Site page={currentPage} project={routeProject} onStart={accessMode === "maker" ? startIdea : undefined} />
+        : currentPage !== "workbench" ? (
         <Dashboard
           page={currentPage}
           routeProject={routeProject}
@@ -1331,7 +1333,7 @@ export default function App() {
           onPairingCodeChange={setPairingCode}
           onCheckBridge={() => void checkBridge(pairingCode)}
           projectId={projectId}
-          projectCount={SHOWCASED_PROJECT_COUNT}
+          projectCount={prints.length}
           versionCount={storeSummary.versionCount}
           storageProvider={storeSummary.provider}
           syncTarget={storeSummary.syncTarget}
@@ -1347,7 +1349,7 @@ export default function App() {
           onAskAi={askPrintPathAi}
         />
       ) : (
-      <main className="workspace" id="main-content" tabIndex={-1}>
+      <main className="workspace pp-dense" id="main-content" tabIndex={-1}>
         <header className="workspace-header">
           <div>
             <span className="breadcrumb">WORKBENCH <ChevronRight size={13} /> ACTIVE PROJECT</span>
@@ -1420,7 +1422,7 @@ export default function App() {
         </div>
       </main>
       )}
-      <footer className="portfolio-footer"><span>PrintPath <span aria-hidden="true">/</span> Design to print</span><nav aria-label="Utilities"><a href="#make">Design workspace</a><a href="#settings">Machine setup</a><a href={roadmapUrl} target="_blank" rel="noreferrer">Roadmap</a></nav></footer>
+      <footer className="pp-foot"><div className="pp-wrap pp-foot-inner"><span>PrintPath, prints by Willy</span><nav aria-label="Owner tools"><a href="#make">Workshop</a>{accessMode === "maker" ? <button onClick={() => void signOut()}>Sign out</button> : <button onClick={() => requestMakerAccess(() => navigate("make"))}>Owner sign in</button>}</nav></div></footer>
       {loginOpen && (
         <div className="access-modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget && !loginSubmitting) {
